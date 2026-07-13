@@ -75,6 +75,14 @@ function toGlobalSearchResult(
     }
   }
 
+  if (record.module === 'clients') {
+    return {
+      ...sharedResult,
+      module: 'clients',
+      resultType: 'client',
+    }
+  }
+
   return {
     ...sharedResult,
     module: 'projects',

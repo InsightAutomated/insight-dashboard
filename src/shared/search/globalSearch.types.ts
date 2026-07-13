@@ -21,10 +21,16 @@ export type ProjectSearchResult = BaseGlobalSearchResult & {
   resultType: 'project'
 }
 
+export type ClientSearchResult = BaseGlobalSearchResult & {
+  module: 'clients'
+  resultType: 'client'
+}
+
 export type GlobalSearchResult =
   | KnowledgeSearchResult
   | LeadSearchResult
   | ProjectSearchResult
+  | ClientSearchResult
 
 type GlobalSearchRecordFields = {
   titleSearchText: string
@@ -35,6 +41,7 @@ export type GlobalSearchRecord =
   | (KnowledgeSearchResult & GlobalSearchRecordFields)
   | (LeadSearchResult & GlobalSearchRecordFields)
   | (ProjectSearchResult & GlobalSearchRecordFields)
+  | (ClientSearchResult & GlobalSearchRecordFields)
 
 export type GlobalSearchSelection = Pick<
   GlobalSearchResult,
@@ -45,10 +52,12 @@ export const globalSearchModuleLabels = {
   knowledge: 'Knowledge',
   leads: 'Leads',
   projects: 'Projects',
+  clients: 'Clients',
 } satisfies Record<GlobalSearchResult['module'], string>
 
 export const globalSearchResultTypeLabels = {
   'knowledge-entry': 'Knowledge entry',
   lead: 'Lead',
   project: 'Project',
+  client: 'Client',
 } satisfies Record<GlobalSearchResult['resultType'], string>

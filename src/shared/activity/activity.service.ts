@@ -63,6 +63,15 @@ export const activityService = {
     })
   },
 
+  recordClientCreated(input: CreationEventInput) {
+    return recordEvent({
+      eventType: 'client.created',
+      module: 'clients',
+      action: 'created',
+      ...input,
+    })
+  },
+
   subscribe(listener: ActivityListener) {
     listeners.add(listener)
     return () => {

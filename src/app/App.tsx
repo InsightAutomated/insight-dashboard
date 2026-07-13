@@ -8,6 +8,9 @@ import {
 } from '../modules/knowledge/KnowledgeView'
 import { createKnowledgeSearchRecords } from '../modules/knowledge/knowledge.search'
 import { useKnowledgeLibrary } from '../modules/knowledge/useKnowledgeLibrary'
+import { ClientSummary, ClientView } from '../modules/clients/ClientView'
+import { createClientSearchRecords } from '../modules/clients/client.search'
+import { useClientDirectory } from '../modules/clients/useClientDirectory'
 import {
   LeadPipelineSummary,
   LeadView,
@@ -78,7 +81,16 @@ function App() {
         onSelectionClear={() => setSearchSelection(null)}
       />
     ),
-    clients: <ClientsView />,
+    clients: (
+      <ClientView
+        selectedClientId={
+          searchSelection?.module === 'clients'
+            ? searchSelection.entityId
+            : undefined
+        }
+        onSelectionClear={() => setSearchSelection(null)}
+      />
+    ),
     projects: (
       <ProjectView
         selectedProjectId={
@@ -167,13 +179,20 @@ function DashboardView({
     isLoading: projectsAreLoading,
     storageError: projectStorageError,
   } = useProjectPortfolio()
+  const {
+    clients,
+    summary: clientSummary,
+    isLoading: clientsAreLoading,
+    storageError: clientStorageError,
+  } = useClientDirectory()
   const globalSearchRecords = useMemo(
     () => [
       ...createKnowledgeSearchRecords(entries),
       ...createLeadSearchRecords(leads),
       ...createProjectSearchRecords(projects),
+      ...createClientSearchRecords(clients),
     ],
-    [entries, leads, projects],
+    [clients, entries, leads, projects],
   )
 
   return (
@@ -189,15 +208,23 @@ function DashboardView({
 
       <GlobalSearch
         records={globalSearchRecords}
-        isLoading={isLoading || leadsAreLoading || projectsAreLoading}
+        isLoading={
+          isLoading ||
+          leadsAreLoading ||
+          projectsAreLoading ||
+          clientsAreLoading
+        }
         onSelectResult={onSelectSearchResult}
       />
 
       <section className="summary-grid">
-        <article className="summary-card">
-          <span>Active Clients</span>
-          <strong>1</strong>
-        </article>
+        <ClientSummary
+          total={clientSummary.total}
+          newClients={clientSummary.new}
+          active={clientSummary.active}
+          isLoading={clientsAreLoading}
+          hasStorageError={Boolean(clientStorageError)}
+        />
 
         <ProjectSummaryCard
           totalProjects={projects.length}
@@ -271,34 +298,6 @@ function DashboardView({
   )
 }
 
-function ClientsView() {
-  return (
-    <>
-      <ViewHeading
-        eyebrow="CLIENT RELATIONSHIPS"
-        title="Clients"
-        description="A focused view of active client work and delivery progress."
-      />
-
-      <section className="panel">
-        <div className="panel-heading panel-heading-row">
-          <div>
-            <p className="eyebrow">CLIENT</p>
-            <h3>Team Fracture</h3>
-          </div>
-          <span className="status-label">Active client</span>
-        </div>
-
-        <ProgressRow
-          title="Team Fracture Website"
-          description="Website, checkout, and launch preparation"
-          progress={65}
-        />
-      </section>
-    </>
-  )
-}
-
 function ResearchView() {
   return (
     <>
@@ -314,29 +313,6 @@ function ResearchView() {
         <p>New intelligence will appear here as it is collected and organized.</p>
       </section>
     </>
-  )
-}
-
-function ProgressRow({
-  title,
-  description,
-  progress,
-}: {
-  title: string
-  description: string
-  progress: number
-}) {
-  return (
-    <div className="project-row progress-row">
-      <div className="project-details">
-        <strong>{title}</strong>
-        <p>{description}</p>
-        <div className="progress-track" aria-hidden="true">
-          <span style={{ width: `${progress}%` }} />
-        </div>
-      </div>
-      <span>{progress}%</span>
-    </div>
   )
 }
 

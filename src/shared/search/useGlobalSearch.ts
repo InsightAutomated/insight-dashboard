@@ -24,6 +24,9 @@ export function useGlobalSearch(records: GlobalSearchRecord[]) {
   const projectResults = results.filter(
     (result) => result.module === 'projects',
   )
+  const clientResults = results.filter(
+    (result) => result.module === 'clients',
+  )
 
   return {
     query,
@@ -31,6 +34,7 @@ export function useGlobalSearch(records: GlobalSearchRecord[]) {
     knowledgeResults,
     leadResults,
     projectResults,
+    clientResults,
     hasMeaningfulQuery,
     setQuery,
   }

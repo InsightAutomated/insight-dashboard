@@ -1,0 +1,193 @@
+import { useEffect, useRef } from 'react'
+import {
+  clientHealthLabels,
+  clientStatusLabels,
+  preferredContactMethodLabels,
+  type Client,
+} from '../client.types'
+
+const dateFormatter = new Intl.DateTimeFormat(undefined, {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+})
+
+function formatDate(date: string) {
+  return dateFormatter.format(new Date(`${date}T00:00:00`))
+}
+
+export function ClientCard({
+  client,
+  isSelected = false,
+}: {
+  client: Client
+  isSelected?: boolean
+}) {
+  const cardRef = useRef<HTMLElement>(null)
+  const contactName = [
+    client.primaryContact.preferredName || client.primaryContact.firstName,
+    client.primaryContact.lastName,
+  ].join(' ')
+
+  useEffect(() => {
+    if (!isSelected || !cardRef.current) return
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    cardRef.current.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'center',
+    })
+    cardRef.current.focus({ preventScroll: true })
+  }, [isSelected])
+
+  const detailGroups = [
+    {
+      title: 'Relationship',
+      values: [
+        ['About this client', client.relationshipProfile.about],
+        ['How I can serve better', client.relationshipProfile.serveBetter],
+        ['Communication style', client.relationshipProfile.communicationStyle],
+        ['Favorite topics', client.relationshipProfile.favoriteTopics],
+        ['Things to remember', client.relationshipProfile.thingsToRemember],
+        ['Things to avoid', client.relationshipProfile.thingsToAvoid],
+      ],
+    },
+    {
+      title: 'Personal',
+      values: [
+        ['Spouse / partner', client.personalProfile.spouseOrPartner],
+        ['Children', client.personalProfile.children],
+        ["Children’s birthdays", client.personalProfile.childrensBirthdays],
+        ['Pets', client.personalProfile.pets],
+        ['Pet names', client.personalProfile.petNames],
+        ['Sports teams', client.personalProfile.favoriteSportsTeams],
+        ['Restaurants', client.personalProfile.favoriteRestaurants],
+        ['Coffee', client.personalProfile.favoriteCoffee],
+        ['Hobbies', client.personalProfile.hobbies],
+        ['Military service', client.personalProfile.militaryService],
+        ['Community organizations', client.personalProfile.communityOrganizations],
+        ['Important dates', client.personalProfile.importantDates],
+      ],
+    },
+    {
+      title: 'Business context',
+      values: [
+        ['Business goals', client.businessProfile.businessGoals],
+        ['Current challenges', client.businessProfile.currentChallenges],
+        ['Short-term goals', client.businessProfile.shortTermGoals],
+        ['Long-term goals', client.businessProfile.longTermGoals],
+        ['Biggest bottleneck', client.businessProfile.biggestBottleneck],
+        ['Growth priorities', client.businessProfile.growthPriorities],
+        ['Technology comfort', client.businessProfile.technologyComfortLevel],
+      ],
+    },
+    {
+      title: 'Insight relationship',
+      values: [
+        ['Referred by', client.insightRelationship.referredBy],
+        ['Referral source', client.insightRelationship.referralSource],
+        ['Introduced by', client.insightRelationship.introducedBy],
+        ['Client since', client.insightRelationship.clientSince ? formatDate(client.insightRelationship.clientSince) : undefined],
+        ['First meeting', client.insightRelationship.firstMeeting ? formatDate(client.insightRelationship.firstMeeting) : undefined],
+        ['Last meeting', client.insightRelationship.lastMeeting ? formatDate(client.insightRelationship.lastMeeting) : undefined],
+        ['Last follow-up', client.insightRelationship.lastFollowUp ? formatDate(client.insightRelationship.lastFollowUp) : undefined],
+        ['Notes', client.insightRelationship.notes],
+      ],
+    },
+  ].map((group) => ({
+    ...group,
+    values: group.values.filter(([, value]) => Boolean(value)),
+  })).filter((group) => group.values.length > 0)
+
+  return (
+    <article
+      ref={cardRef}
+      className={`client-card ${isSelected ? 'search-target' : ''}`}
+      tabIndex={-1}
+    >
+      <div className="client-card-header">
+        <div>
+          <div className="client-badges">
+            <span className={`client-badge status-${client.status}`}>
+              {clientStatusLabels[client.status]}
+            </span>
+            {client.health && (
+              <span className={`client-badge health-${client.health}`}>
+                {clientHealthLabels[client.health]}
+              </span>
+            )}
+          </div>
+          <h3>{client.company.name}</h3>
+          {client.company.dba && <p>DBA {client.company.dba}</p>}
+        </div>
+        <time dateTime={client.updatedAt}>
+          Updated {dateFormatter.format(new Date(client.updatedAt))}
+        </time>
+      </div>
+
+      <div className="client-contact-heading">
+        <div className="client-avatar" aria-hidden="true">
+          {client.primaryContact.firstName[0]}{client.primaryContact.lastName[0]}
+        </div>
+        <div>
+          <strong>{contactName}</strong>
+          {client.primaryContact.position && <span>{client.primaryContact.position}</span>}
+        </div>
+      </div>
+
+      <div className="client-card-details">
+        {client.primaryContact.email && <Detail label="Email" value={client.primaryContact.email} />}
+        {client.primaryContact.cellPhone && <Detail label="Cell" value={client.primaryContact.cellPhone} />}
+        {client.primaryContact.officePhone && <Detail label="Office" value={client.primaryContact.officePhone} />}
+        {client.company.industry && <Detail label="Industry" value={client.company.industry} />}
+        {(client.company.city || client.company.state) && (
+          <Detail label="Location" value={[client.company.city, client.company.state].filter(Boolean).join(', ')} />
+        )}
+        {client.primaryContact.preferredContactMethod && (
+          <Detail label="Preferred contact" value={preferredContactMethodLabels[client.primaryContact.preferredContactMethod]} />
+        )}
+        {client.primaryContact.communicationFrequency && <Detail label="Communication frequency" value={client.primaryContact.communicationFrequency} />}
+        {client.primaryContact.preferredMeetingLocation && <Detail label="Meeting location" value={client.primaryContact.preferredMeetingLocation} />}
+      </div>
+
+      {(client.relationshipProfile.about || client.relationshipProfile.serveBetter || client.relationshipProfile.thingsToRemember) && (
+        <div className="client-relationship-highlights">
+          {client.relationshipProfile.about && <Detail label="About this client" value={client.relationshipProfile.about} />}
+          {client.relationshipProfile.serveBetter && <Detail label="How I can serve better" value={client.relationshipProfile.serveBetter} />}
+          {client.relationshipProfile.thingsToRemember && <Detail label="Things to remember" value={client.relationshipProfile.thingsToRemember} />}
+        </div>
+      )}
+
+      {detailGroups.length > 0 && (
+        <details className="client-profile-details">
+          <summary>View full client profile</summary>
+          {detailGroups.map((group) => (
+            <section key={group.title}>
+              <h4>{group.title}</h4>
+              <div className="client-detail-grid">
+                {group.values.map(([label, value]) => (
+                  <Detail
+                    key={String(label)}
+                    label={String(label)}
+                    value={String(value)}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </details>
+      )}
+    </article>
+  )
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <p>
+      <span>{label}</span>
+      {value}
+    </p>
+  )
+}
