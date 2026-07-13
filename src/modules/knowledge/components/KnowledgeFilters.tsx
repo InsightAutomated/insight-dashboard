@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import {
   knowledgeSourceKinds,
   processingStatuses,
@@ -15,6 +16,8 @@ type KnowledgeFiltersProps = {
   onQueryChange: (query: string) => void
   onSourceChange: (source: KnowledgeSourceKind | 'all') => void
   onStatusChange: (status: ProcessingStatus | 'all') => void
+  shouldFocusSearch?: boolean
+  onFocusHandled?: () => void
 }
 
 export function KnowledgeFilters({
@@ -25,12 +28,26 @@ export function KnowledgeFilters({
   onQueryChange,
   onSourceChange,
   onStatusChange,
+  shouldFocusSearch = false,
+  onFocusHandled,
 }: KnowledgeFiltersProps) {
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!shouldFocusSearch) {
+      return
+    }
+
+    searchInputRef.current?.focus()
+    onFocusHandled?.()
+  }, [onFocusHandled, shouldFocusSearch])
+
   return (
     <div className="knowledge-filters">
       <label className="field search-field">
         <span>Search library</span>
         <input
+          ref={searchInputRef}
           type="search"
           value={query}
           placeholder="Search titles, summaries, and tags"

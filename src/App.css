@@ -505,6 +505,51 @@ button {
   margin-top: 24px;
 }
 
+.quick-actions-panel {
+  margin-top: 24px;
+}
+
+.quick-actions-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.quick-action-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-height: 92px;
+  padding: 16px;
+  color: #f4f7f5;
+  border: 1px solid #2b3333;
+  border-radius: 10px;
+  background: #0c1010;
+  cursor: pointer;
+  text-align: left;
+}
+
+.quick-action-button:hover,
+.quick-action-button:focus-visible {
+  border-color: rgba(0, 245, 106, 0.55);
+  outline: none;
+  background: rgba(0, 245, 106, 0.06);
+  box-shadow: 0 0 0 3px rgba(0, 245, 106, 0.08);
+}
+
+.quick-action-button strong {
+  color: #00f56a;
+  font-size: 0.9rem;
+}
+
+.quick-action-button span {
+  color: #7f8b86;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
 .panel-action {
   padding: 8px 12px;
   color: #00f56a;
@@ -627,5 +672,9 @@ button {
 
   .recent-knowledge-meta {
     justify-content: flex-start;
+  }
+
+  .quick-actions-list {
+    grid-template-columns: 1fr;
   }
 }

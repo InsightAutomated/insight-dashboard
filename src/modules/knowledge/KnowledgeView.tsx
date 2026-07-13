@@ -9,7 +9,15 @@ import {
 } from './knowledge.types'
 import { useKnowledgeLibrary } from './useKnowledgeLibrary'
 
-export function KnowledgeView() {
+export type KnowledgeIntent = 'create' | 'search' | null
+
+export function KnowledgeView({
+  intent = null,
+  onIntentHandled,
+}: {
+  intent?: KnowledgeIntent
+  onIntentHandled?: () => void
+}) {
   const library = useKnowledgeLibrary()
 
   return (
@@ -29,7 +37,11 @@ export function KnowledgeView() {
 
       <div className="knowledge-layout">
         <section className="panel knowledge-form-panel">
-          <KnowledgeForm onSubmit={library.addEntry} />
+          <KnowledgeForm
+            onSubmit={library.addEntry}
+            shouldFocusTitle={intent === 'create'}
+            onFocusHandled={onIntentHandled}
+          />
         </section>
 
         <section className="knowledge-library" aria-label="Knowledge library">
@@ -41,6 +53,8 @@ export function KnowledgeView() {
             onQueryChange={library.setQuery}
             onSourceChange={library.setSourceFilter}
             onStatusChange={library.setStatusFilter}
+            shouldFocusSearch={intent === 'search'}
+            onFocusHandled={onIntentHandled}
           />
 
           {library.isLoading ? (

@@ -4,6 +4,7 @@ import {
   KnowledgeSummaryCard,
   KnowledgeView,
   RecentKnowledgeWidget,
+  type KnowledgeIntent,
 } from '../modules/knowledge/KnowledgeView'
 import { useKnowledgeLibrary } from '../modules/knowledge/useKnowledgeLibrary'
 import { ViewHeading } from '../shared/components/ViewHeading'
@@ -12,16 +13,30 @@ import { moduleRegistry, type ModuleId } from './moduleRegistry'
 function App() {
   const [activeModuleId, setActiveModuleId] =
     useState<ModuleId>('dashboard')
+  const [knowledgeIntent, setKnowledgeIntent] =
+    useState<KnowledgeIntent>(null)
+
+  function openKnowledge(intent: KnowledgeIntent = null) {
+    setKnowledgeIntent(intent)
+    setActiveModuleId('knowledge')
+  }
 
   const moduleViews: Record<ModuleId, ReactNode> = {
     dashboard: (
       <DashboardView
-        onOpenKnowledge={() => setActiveModuleId('knowledge')}
+        onOpenKnowledge={() => openKnowledge()}
+        onAddKnowledge={() => openKnowledge('create')}
+        onSearchKnowledge={() => openKnowledge('search')}
       />
     ),
     clients: <ClientsView />,
     projects: <ProjectsView />,
-    knowledge: <KnowledgeView />,
+    knowledge: (
+      <KnowledgeView
+        intent={knowledgeIntent}
+        onIntentHandled={() => setKnowledgeIntent(null)}
+      />
+    ),
     research: <ResearchView />,
   }
 
@@ -66,8 +81,12 @@ function App() {
 
 function DashboardView({
   onOpenKnowledge,
+  onAddKnowledge,
+  onSearchKnowledge,
 }: {
   onOpenKnowledge: () => void
+  onAddKnowledge: () => void
+  onSearchKnowledge: () => void
 }) {
   const { entries, isLoading, storageError } = useKnowledgeLibrary()
 
@@ -125,6 +144,35 @@ function DashboardView({
             <p>Building the business operating system</p>
           </div>
           <span>10%</span>
+        </div>
+      </section>
+
+      <section className="panel quick-actions-panel">
+        <div className="panel-heading">
+          <p className="eyebrow">QUICK ACTIONS</p>
+          <h3>Get Started</h3>
+        </div>
+
+        <div className="quick-actions-list">
+          <button
+            className="quick-action-button"
+            type="button"
+            onClick={onAddKnowledge}
+          >
+            <strong>Add Knowledge</strong>
+            <span>Capture a new insight in the Knowledge Engine</span>
+          </button>
+
+          {!isLoading && !storageError && entries.length > 0 && (
+            <button
+              className="quick-action-button"
+              type="button"
+              onClick={onSearchKnowledge}
+            >
+              <strong>Search Knowledge ({entries.length})</strong>
+              <span>Find an entry by title, summary, or tag</span>
+            </button>
+          )}
         </div>
       </section>
 

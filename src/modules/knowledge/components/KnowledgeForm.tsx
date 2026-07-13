@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   knowledgeSourceKinds,
   processingStatuses,
@@ -11,13 +11,20 @@ import {
 
 type KnowledgeFormProps = {
   onSubmit: (draft: KnowledgeEntryDraft) => boolean
+  shouldFocusTitle?: boolean
+  onFocusHandled?: () => void
 }
 
 type FormErrors = Partial<
   Record<'title' | 'summary' | 'sourceUrl', string>
 >
 
-export function KnowledgeForm({ onSubmit }: KnowledgeFormProps) {
+export function KnowledgeForm({
+  onSubmit,
+  shouldFocusTitle = false,
+  onFocusHandled,
+}: KnowledgeFormProps) {
+  const titleInputRef = useRef<HTMLInputElement>(null)
   const [title, setTitle] = useState('')
   const [summary, setSummary] = useState('')
   const [tags, setTags] = useState('')
@@ -27,6 +34,15 @@ export function KnowledgeForm({ onSubmit }: KnowledgeFormProps) {
   const [sourceUrl, setSourceUrl] = useState('')
   const [status, setStatus] = useState<ProcessingStatus>('draft')
   const [errors, setErrors] = useState<FormErrors>({})
+
+  useEffect(() => {
+    if (!shouldFocusTitle) {
+      return
+    }
+
+    titleInputRef.current?.focus()
+    onFocusHandled?.()
+  }, [onFocusHandled, shouldFocusTitle])
 
   function validate() {
     const nextErrors: FormErrors = {}
@@ -106,6 +122,7 @@ export function KnowledgeForm({ onSubmit }: KnowledgeFormProps) {
       <label className="field">
         <span>Title *</span>
         <input
+          ref={titleInputRef}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           aria-invalid={Boolean(errors.title)}
