@@ -83,6 +83,14 @@ function toGlobalSearchResult(
     }
   }
 
+  if (record.module === 'proposals') {
+    return {
+      ...sharedResult,
+      module: 'proposals',
+      resultType: 'proposal',
+    }
+  }
+
   return {
     ...sharedResult,
     module: 'projects',

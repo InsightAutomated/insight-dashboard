@@ -72,6 +72,15 @@ export const activityService = {
     })
   },
 
+  recordProposalCreated(input: CreationEventInput) {
+    return recordEvent({
+      eventType: 'proposal.created',
+      module: 'proposals',
+      action: 'created',
+      ...input,
+    })
+  },
+
   subscribe(listener: ActivityListener) {
     listeners.add(listener)
     return () => {

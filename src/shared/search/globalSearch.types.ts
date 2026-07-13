@@ -26,11 +26,17 @@ export type ClientSearchResult = BaseGlobalSearchResult & {
   resultType: 'client'
 }
 
+export type ProposalSearchResult = BaseGlobalSearchResult & {
+  module: 'proposals'
+  resultType: 'proposal'
+}
+
 export type GlobalSearchResult =
   | KnowledgeSearchResult
   | LeadSearchResult
   | ProjectSearchResult
   | ClientSearchResult
+  | ProposalSearchResult
 
 type GlobalSearchRecordFields = {
   titleSearchText: string
@@ -42,6 +48,7 @@ export type GlobalSearchRecord =
   | (LeadSearchResult & GlobalSearchRecordFields)
   | (ProjectSearchResult & GlobalSearchRecordFields)
   | (ClientSearchResult & GlobalSearchRecordFields)
+  | (ProposalSearchResult & GlobalSearchRecordFields)
 
 export type GlobalSearchSelection = Pick<
   GlobalSearchResult,
@@ -53,6 +60,7 @@ export const globalSearchModuleLabels = {
   leads: 'Leads',
   projects: 'Projects',
   clients: 'Clients',
+  proposals: 'Proposals',
 } satisfies Record<GlobalSearchResult['module'], string>
 
 export const globalSearchResultTypeLabels = {
@@ -60,4 +68,5 @@ export const globalSearchResultTypeLabels = {
   lead: 'Lead',
   project: 'Project',
   client: 'Client',
+  proposal: 'Proposal',
 } satisfies Record<GlobalSearchResult['resultType'], string>

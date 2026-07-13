@@ -27,7 +27,7 @@ export function GlobalSearch({
       </div>
 
       <label className="field global-search-field">
-        <span>Search Knowledge, Leads, Clients, and Projects</span>
+        <span>Search Knowledge, Leads, Clients, Projects, and Proposals</span>
         <input
           type="search"
           value={search.query}
@@ -78,6 +78,13 @@ export function GlobalSearch({
               <SearchResultGroup
                 module="clients"
                 results={search.clientResults}
+                onSelectResult={onSelectResult}
+              />
+            )}
+            {search.proposalResults.length > 0 && (
+              <SearchResultGroup
+                module="proposals"
+                results={search.proposalResults}
                 onSelectResult={onSelectResult}
               />
             )}

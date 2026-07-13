@@ -3,11 +3,17 @@ export const activityEventTypes = [
   'lead.created',
   'project.created',
   'client.created',
+  'proposal.created',
 ] as const
 
 export type ActivityEventType = (typeof activityEventTypes)[number]
 
-export type ActivityModule = 'knowledge' | 'leads' | 'projects' | 'clients'
+export type ActivityModule =
+  | 'knowledge'
+  | 'leads'
+  | 'projects'
+  | 'clients'
+  | 'proposals'
 export type ActivityAction = 'created'
 
 export type ActivityMetadataValue = string | number | boolean
@@ -36,6 +42,7 @@ export const activityModuleLabels: Record<ActivityModule, string> = {
   leads: 'Leads',
   projects: 'Projects',
   clients: 'Clients',
+  proposals: 'Proposals',
 }
 
 export const activityActionLabels: Record<ActivityAction, string> = {

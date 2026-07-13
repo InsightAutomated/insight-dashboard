@@ -24,6 +24,9 @@ import {
 } from '../modules/projects/ProjectView'
 import { createProjectSearchRecords } from '../modules/projects/project.search'
 import { useProjectPortfolio } from '../modules/projects/useProjectPortfolio'
+import { ProposalSummary, ProposalView } from '../modules/proposals/ProposalView'
+import { createProposalSearchRecords } from '../modules/proposals/proposal.search'
+import { useProposalLibrary } from '../modules/proposals/useProposalLibrary'
 import { RecentActivity } from '../shared/components/RecentActivity'
 import { GlobalSearch } from '../shared/components/GlobalSearch'
 import { ViewHeading } from '../shared/components/ViewHeading'
@@ -95,6 +98,16 @@ function App() {
       <ProjectView
         selectedProjectId={
           searchSelection?.module === 'projects'
+            ? searchSelection.entityId
+            : undefined
+        }
+        onSelectionClear={() => setSearchSelection(null)}
+      />
+    ),
+    proposals: (
+      <ProposalView
+        selectedProposalId={
+          searchSelection?.module === 'proposals'
             ? searchSelection.entityId
             : undefined
         }
@@ -185,14 +198,21 @@ function DashboardView({
     isLoading: clientsAreLoading,
     storageError: clientStorageError,
   } = useClientDirectory()
+  const {
+    proposals,
+    summary: proposalSummary,
+    isLoading: proposalsAreLoading,
+    storageError: proposalStorageError,
+  } = useProposalLibrary()
   const globalSearchRecords = useMemo(
     () => [
       ...createKnowledgeSearchRecords(entries),
       ...createLeadSearchRecords(leads),
       ...createProjectSearchRecords(projects),
       ...createClientSearchRecords(clients),
+      ...createProposalSearchRecords(proposals),
     ],
-    [clients, entries, leads, projects],
+    [clients, entries, leads, projects, proposals],
   )
 
   return (
@@ -212,7 +232,8 @@ function DashboardView({
           isLoading ||
           leadsAreLoading ||
           projectsAreLoading ||
-          clientsAreLoading
+          clientsAreLoading ||
+          proposalsAreLoading
         }
         onSelectResult={onSelectSearchResult}
       />
@@ -255,6 +276,12 @@ function DashboardView({
         statusTotals={projectStatusTotals}
         isLoading={projectsAreLoading}
         hasStorageError={Boolean(projectStorageError)}
+      />
+
+      <ProposalSummary
+        summary={proposalSummary}
+        isLoading={proposalsAreLoading}
+        hasStorageError={Boolean(proposalStorageError)}
       />
 
       <section className="panel quick-actions-panel">

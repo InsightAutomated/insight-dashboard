@@ -28,7 +28,7 @@ export function RecentActivity() {
       ) : events.length === 0 ? (
         <div className="dashboard-widget-state">
           <strong>No activity yet</strong>
-          <p>New knowledge entries, leads, projects, and clients will appear here.</p>
+          <p>New knowledge entries, leads, projects, clients, and proposals will appear here.</p>
         </div>
       ) : (
         <ol className="activity-list">
