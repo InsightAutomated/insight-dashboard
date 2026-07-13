@@ -21,12 +21,16 @@ export function useGlobalSearch(records: GlobalSearchRecord[]) {
     (result) => result.module === 'knowledge',
   )
   const leadResults = results.filter((result) => result.module === 'leads')
+  const projectResults = results.filter(
+    (result) => result.module === 'projects',
+  )
 
   return {
     query,
     results,
     knowledgeResults,
     leadResults,
+    projectResults,
     hasMeaningfulQuery,
     setQuery,
   }

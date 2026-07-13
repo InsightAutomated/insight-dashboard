@@ -67,9 +67,17 @@ function toGlobalSearchResult(
     }
   }
 
+  if (record.module === 'leads') {
+    return {
+      ...sharedResult,
+      module: 'leads',
+      resultType: 'lead',
+    }
+  }
+
   return {
     ...sharedResult,
-    module: 'leads',
-    resultType: 'lead',
+    module: 'projects',
+    resultType: 'project',
   }
 }

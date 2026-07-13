@@ -924,7 +924,7 @@ button {
 
 .global-search-groups {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-top: 16px;
 }
@@ -1004,12 +1004,190 @@ button {
 }
 
 .knowledge-card.search-target,
-.lead-card.search-target {
+.lead-card.search-target,
+.project-card.search-target {
   border-color: #00f56a;
   outline: none;
   box-shadow:
     0 0 0 3px rgba(0, 245, 106, 0.1),
     0 0 28px rgba(0, 245, 106, 0.12);
+}
+
+.project-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.project-form-panel {
+  position: sticky;
+  top: 24px;
+}
+
+.project-form {
+  display: grid;
+  gap: 16px;
+}
+
+.project-form .panel-heading {
+  margin-bottom: 0;
+}
+
+.project-classification-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.project-portfolio {
+  min-width: 0;
+}
+
+.project-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(135px, 0.4fr) minmax(135px, 0.4fr);
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.project-filters .filter-count {
+  grid-column: 1 / -1;
+}
+
+.project-list {
+  display: grid;
+  gap: 14px;
+}
+
+.project-card {
+  padding: 20px;
+  border: 1px solid #242b2b;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #111515, #0c0f0f);
+  text-align: left;
+}
+
+.project-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.project-card-header h3 {
+  margin: 13px 0 0;
+  font-size: 1.14rem;
+}
+
+.project-card-header time {
+  color: #66716d;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.project-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.project-badge {
+  padding: 4px 7px;
+  color: #aeb8b3;
+  border: 1px solid #313939;
+  border-radius: 999px;
+  background: #171c1c;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.project-badge.status-active,
+.project-badge.status-completed {
+  color: #00f56a;
+  border-color: rgba(0, 245, 106, 0.25);
+  background: rgba(0, 245, 106, 0.08);
+}
+
+.project-badge.priority-high,
+.project-badge.priority-critical {
+  color: #ffb36b;
+  border-color: rgba(255, 179, 107, 0.28);
+}
+
+.project-badge.seed-badge {
+  color: #8fa8ff;
+  border-color: rgba(143, 168, 255, 0.25);
+}
+
+.project-description {
+  margin: 14px 0 0;
+  color: #929d98;
+  line-height: 1.55;
+}
+
+.project-card-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin-top: 16px;
+}
+
+.project-card-details p {
+  min-width: 0;
+  margin: 0;
+  color: #a4afaa;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.project-card-details span {
+  display: block;
+  margin-bottom: 3px;
+  color: #68746f;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.project-notes {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  color: #818d87;
+  border-top: 1px solid #222929;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.project-summary-panel {
+  margin-bottom: 24px;
+}
+
+.project-status-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.project-status-summary div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 10px;
+  border-radius: 8px;
+  background: #0b0f0f;
+  text-align: center;
+}
+
+.project-status-summary span {
+  color: #78847f;
+  font-size: 0.68rem;
+}
+
+.project-status-summary strong {
+  color: #dce4e0;
+  font-size: 1.15rem;
 }
 
 @media (max-width: 850px) {
@@ -1063,6 +1241,18 @@ button {
   .lead-stage-summary {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  .project-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .project-form-panel {
+    position: static;
+  }
+
+  .global-search-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 600px) {
@@ -1082,7 +1272,8 @@ button {
   .summary-grid,
   .form-grid,
   .knowledge-filters,
-  .lead-filters {
+  .lead-filters,
+  .project-filters {
     grid-template-columns: 1fr;
   }
 
@@ -1120,6 +1311,15 @@ button {
   }
 
   .global-search-groups {
+    grid-template-columns: 1fr;
+  }
+
+  .project-card-header {
+    flex-direction: column;
+  }
+
+  .project-card-details,
+  .project-status-summary {
     grid-template-columns: 1fr;
   }
 }

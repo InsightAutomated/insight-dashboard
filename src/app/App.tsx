@@ -14,6 +14,13 @@ import {
 } from '../modules/leads/LeadView'
 import { createLeadSearchRecords } from '../modules/leads/lead.search'
 import { useLeadPipeline } from '../modules/leads/useLeadPipeline'
+import {
+  ProjectPortfolioSummary,
+  ProjectSummaryCard,
+  ProjectView,
+} from '../modules/projects/ProjectView'
+import { createProjectSearchRecords } from '../modules/projects/project.search'
+import { useProjectPortfolio } from '../modules/projects/useProjectPortfolio'
 import { RecentActivity } from '../shared/components/RecentActivity'
 import { GlobalSearch } from '../shared/components/GlobalSearch'
 import { ViewHeading } from '../shared/components/ViewHeading'
@@ -72,7 +79,16 @@ function App() {
       />
     ),
     clients: <ClientsView />,
-    projects: <ProjectsView />,
+    projects: (
+      <ProjectView
+        selectedProjectId={
+          searchSelection?.module === 'projects'
+            ? searchSelection.entityId
+            : undefined
+        }
+        onSelectionClear={() => setSearchSelection(null)}
+      />
+    ),
     knowledge: (
       <KnowledgeView
         intent={knowledgeIntent}
@@ -145,12 +161,19 @@ function DashboardView({
     isLoading: leadsAreLoading,
     storageError: leadStorageError,
   } = useLeadPipeline()
+  const {
+    projects,
+    statusTotals: projectStatusTotals,
+    isLoading: projectsAreLoading,
+    storageError: projectStorageError,
+  } = useProjectPortfolio()
   const globalSearchRecords = useMemo(
     () => [
       ...createKnowledgeSearchRecords(entries),
       ...createLeadSearchRecords(leads),
+      ...createProjectSearchRecords(projects),
     ],
-    [entries, leads],
+    [entries, leads, projects],
   )
 
   return (
@@ -166,7 +189,7 @@ function DashboardView({
 
       <GlobalSearch
         records={globalSearchRecords}
-        isLoading={isLoading || leadsAreLoading}
+        isLoading={isLoading || leadsAreLoading || projectsAreLoading}
         onSelectResult={onSelectSearchResult}
       />
 
@@ -176,10 +199,11 @@ function DashboardView({
           <strong>1</strong>
         </article>
 
-        <article className="summary-card">
-          <span>Open Projects</span>
-          <strong>2</strong>
-        </article>
+        <ProjectSummaryCard
+          totalProjects={projects.length}
+          isLoading={projectsAreLoading}
+          hasStorageError={Boolean(projectStorageError)}
+        />
 
         <article className="summary-card">
           <span>Automations Running</span>
@@ -200,28 +224,11 @@ function DashboardView({
         hasStorageError={Boolean(leadStorageError)}
       />
 
-      <section className="panel">
-        <div className="panel-heading">
-          <p className="eyebrow">CURRENT WORK</p>
-          <h3>Active Projects</h3>
-        </div>
-
-        <div className="project-row">
-          <div>
-            <strong>Team Fracture Website</strong>
-            <p>Website, checkout, and launch preparation</p>
-          </div>
-          <span>65%</span>
-        </div>
-
-        <div className="project-row">
-          <div>
-            <strong>Insight Dashboard</strong>
-            <p>Building the business operating system</p>
-          </div>
-          <span>10%</span>
-        </div>
-      </section>
+      <ProjectPortfolioSummary
+        statusTotals={projectStatusTotals}
+        isLoading={projectsAreLoading}
+        hasStorageError={Boolean(projectStorageError)}
+      />
 
       <section className="panel quick-actions-panel">
         <div className="panel-heading">
@@ -287,43 +294,6 @@ function ClientsView() {
           description="Website, checkout, and launch preparation"
           progress={65}
         />
-      </section>
-    </>
-  )
-}
-
-function ProjectsView() {
-  return (
-    <>
-      <ViewHeading
-        eyebrow="DELIVERY PIPELINE"
-        title="Projects"
-        description="Track current priorities and the work planned for Insight Automated."
-      />
-
-      <section className="panel">
-        <div className="panel-heading">
-          <p className="eyebrow">ALL WORK</p>
-          <h3>Project Portfolio</h3>
-        </div>
-
-        <ProgressRow
-          title="Team Fracture Website"
-          description="Website, checkout, and launch preparation"
-          progress={65}
-        />
-        <ProgressRow
-          title="Insight Dashboard"
-          description="Building the business operating system"
-          progress={10}
-        />
-        <div className="project-row">
-          <div>
-            <strong>Discovery Agent</strong>
-            <p>Research and discovery workflow</p>
-          </div>
-          <span className="planned-label">Planned</span>
-        </div>
       </section>
     </>
   )
