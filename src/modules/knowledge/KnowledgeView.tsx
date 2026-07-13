@@ -2,6 +2,11 @@ import { ViewHeading } from '../../shared/components/ViewHeading'
 import { KnowledgeCard } from './components/KnowledgeCard'
 import { KnowledgeFilters } from './components/KnowledgeFilters'
 import { KnowledgeForm } from './components/KnowledgeForm'
+import {
+  processingStatusLabels,
+  sourceKindLabels,
+  type KnowledgeEntry,
+} from './knowledge.types'
 import { useKnowledgeLibrary } from './useKnowledgeLibrary'
 
 export function KnowledgeView() {
@@ -61,13 +66,82 @@ export function KnowledgeView() {
   )
 }
 
-export function KnowledgeSummaryCard() {
-  const { entries, isLoading, storageError } = useKnowledgeLibrary()
-
+export function KnowledgeSummaryCard({
+  entryCount,
+  isLoading,
+  hasStorageError,
+}: {
+  entryCount: number
+  isLoading: boolean
+  hasStorageError: boolean
+}) {
   return (
     <article className="summary-card">
       <span>Knowledge Entries</span>
-      <strong>{isLoading || storageError ? '—' : entries.length}</strong>
+      <strong>{isLoading || hasStorageError ? '—' : entryCount}</strong>
     </article>
+  )
+}
+
+export function RecentKnowledgeWidget({
+  entries,
+  isLoading,
+  hasStorageError,
+  onOpenKnowledge,
+}: {
+  entries: KnowledgeEntry[]
+  isLoading: boolean
+  hasStorageError: boolean
+  onOpenKnowledge: () => void
+}) {
+  const recentEntries = [...entries]
+    .sort(
+      (first, second) =>
+        new Date(second.createdAt).getTime() -
+        new Date(first.createdAt).getTime(),
+    )
+    .slice(0, 3)
+
+  return (
+    <section className="panel recent-knowledge-panel">
+      <div className="panel-heading panel-heading-row">
+        <div>
+          <p className="eyebrow">KNOWLEDGE ENGINE</p>
+          <h3>Recent Knowledge</h3>
+        </div>
+        <button
+          className="panel-action"
+          type="button"
+          onClick={onOpenKnowledge}
+        >
+          Open Knowledge Engine
+        </button>
+      </div>
+
+      {isLoading ? (
+        <div className="dashboard-widget-state">Loading recent entries…</div>
+      ) : hasStorageError ? (
+        <div className="dashboard-widget-state">
+          Recent knowledge is temporarily unavailable.
+        </div>
+      ) : recentEntries.length === 0 ? (
+        <div className="dashboard-widget-state">
+          <strong>No knowledge entries yet</strong>
+          <p>Open the Knowledge Engine to capture the first one.</p>
+        </div>
+      ) : (
+        <div className="recent-knowledge-list">
+          {recentEntries.map((entry) => (
+            <article className="recent-knowledge-row" key={entry.id}>
+              <strong>{entry.content.title}</strong>
+              <div className="recent-knowledge-meta">
+                <span>{sourceKindLabels[entry.provenance.kind]}</span>
+                <span>{processingStatusLabels[entry.processing.status]}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   )
 }

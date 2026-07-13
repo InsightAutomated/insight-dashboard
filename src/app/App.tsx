@@ -3,7 +3,9 @@ import '../App.css'
 import {
   KnowledgeSummaryCard,
   KnowledgeView,
+  RecentKnowledgeWidget,
 } from '../modules/knowledge/KnowledgeView'
+import { useKnowledgeLibrary } from '../modules/knowledge/useKnowledgeLibrary'
 import { ViewHeading } from '../shared/components/ViewHeading'
 import { moduleRegistry, type ModuleId } from './moduleRegistry'
 
@@ -12,7 +14,11 @@ function App() {
     useState<ModuleId>('dashboard')
 
   const moduleViews: Record<ModuleId, ReactNode> = {
-    dashboard: <DashboardView />,
+    dashboard: (
+      <DashboardView
+        onOpenKnowledge={() => setActiveModuleId('knowledge')}
+      />
+    ),
     clients: <ClientsView />,
     projects: <ProjectsView />,
     knowledge: <KnowledgeView />,
@@ -58,7 +64,13 @@ function App() {
   )
 }
 
-function DashboardView() {
+function DashboardView({
+  onOpenKnowledge,
+}: {
+  onOpenKnowledge: () => void
+}) {
+  const { entries, isLoading, storageError } = useKnowledgeLibrary()
+
   return (
     <>
       <section className="welcome-section">
@@ -86,7 +98,11 @@ function DashboardView() {
           <strong>0</strong>
         </article>
 
-        <KnowledgeSummaryCard />
+        <KnowledgeSummaryCard
+          entryCount={entries.length}
+          isLoading={isLoading}
+          hasStorageError={Boolean(storageError)}
+        />
       </section>
 
       <section className="panel">
@@ -111,6 +127,13 @@ function DashboardView() {
           <span>10%</span>
         </div>
       </section>
+
+      <RecentKnowledgeWidget
+        entries={entries}
+        isLoading={isLoading}
+        hasStorageError={Boolean(storageError)}
+        onOpenKnowledge={onOpenKnowledge}
+      />
     </>
   )
 }

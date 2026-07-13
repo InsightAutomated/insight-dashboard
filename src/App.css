@@ -501,6 +501,73 @@ button {
   text-align: left;
 }
 
+.recent-knowledge-panel {
+  margin-top: 24px;
+}
+
+.panel-action {
+  padding: 8px 12px;
+  color: #00f56a;
+  border: 1px solid rgba(0, 245, 106, 0.28);
+  border-radius: 8px;
+  background: rgba(0, 245, 106, 0.08);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.panel-action:hover {
+  color: #07100b;
+  background: #00f56a;
+}
+
+.recent-knowledge-list {
+  display: grid;
+}
+
+.recent-knowledge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 0;
+  border-top: 1px solid #222929;
+  text-align: left;
+}
+
+.recent-knowledge-meta {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.recent-knowledge-meta span {
+  padding: 5px 8px;
+  color: #9ca8a3;
+  border: 1px solid #303737;
+  border-radius: 999px;
+  background: #141919;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dashboard-widget-state {
+  padding: 32px 0 12px;
+  color: #7f8b86;
+  border-top: 1px solid #222929;
+  text-align: center;
+}
+
+.dashboard-widget-state strong {
+  color: #dce4e0;
+}
+
+.dashboard-widget-state p {
+  margin: 6px 0 0;
+}
+
 @media (max-width: 850px) {
   .dashboard-layout {
     grid-template-columns: 1fr;
@@ -550,5 +617,15 @@ button {
   .form-grid,
   .knowledge-filters {
     grid-template-columns: 1fr;
+  }
+
+  .recent-knowledge-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .recent-knowledge-meta {
+    justify-content: flex-start;
   }
 }
