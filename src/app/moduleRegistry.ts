@@ -1,5 +1,6 @@
 export const moduleRegistry = [
   { id: 'dashboard', label: 'Dashboard' },
+  { id: 'leads', label: 'Leads' },
   { id: 'clients', label: 'Clients' },
   { id: 'projects', label: 'Projects' },
   { id: 'knowledge', label: 'Knowledge Engine' },

@@ -7,6 +7,11 @@ import {
   type KnowledgeIntent,
 } from '../modules/knowledge/KnowledgeView'
 import { useKnowledgeLibrary } from '../modules/knowledge/useKnowledgeLibrary'
+import {
+  LeadPipelineSummary,
+  LeadView,
+} from '../modules/leads/LeadView'
+import { useLeadPipeline } from '../modules/leads/useLeadPipeline'
 import { ViewHeading } from '../shared/components/ViewHeading'
 import { moduleRegistry, type ModuleId } from './moduleRegistry'
 
@@ -29,6 +34,7 @@ function App() {
         onSearchKnowledge={() => openKnowledge('search')}
       />
     ),
+    leads: <LeadView />,
     clients: <ClientsView />,
     projects: <ProjectsView />,
     knowledge: (
@@ -89,6 +95,12 @@ function DashboardView({
   onSearchKnowledge: () => void
 }) {
   const { entries, isLoading, storageError } = useKnowledgeLibrary()
+  const {
+    leads,
+    stageTotals: leadStageTotals,
+    isLoading: leadsAreLoading,
+    storageError: leadStorageError,
+  } = useLeadPipeline()
 
   return (
     <>
@@ -123,6 +135,13 @@ function DashboardView({
           hasStorageError={Boolean(storageError)}
         />
       </section>
+
+      <LeadPipelineSummary
+        totalLeads={leads.length}
+        stageTotals={leadStageTotals}
+        isLoading={leadsAreLoading}
+        hasStorageError={Boolean(leadStorageError)}
+      />
 
       <section className="panel">
         <div className="panel-heading">

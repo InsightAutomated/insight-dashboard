@@ -1,0 +1,96 @@
+import {
+  leadSourceKindLabels,
+  leadStageLabels,
+  leadStatusLabels,
+  type Lead,
+} from '../lead.types'
+
+type LeadCardProps = {
+  lead: Lead
+}
+
+export function LeadCard({ lead }: LeadCardProps) {
+  const location = [lead.business.city, lead.business.state]
+    .filter(Boolean)
+    .join(', ')
+
+  return (
+    <article className="lead-card">
+      <div className="lead-card-header">
+        <div>
+          <div className="lead-badges">
+            <span className={`lead-badge stage-${lead.pipeline.stage}`}>
+              {leadStageLabels[lead.pipeline.stage]}
+            </span>
+            <span className="lead-badge">
+              {leadStatusLabels[lead.pipeline.status]}
+            </span>
+            <span className="lead-badge">
+              {leadSourceKindLabels[lead.provenance.kind]}
+            </span>
+            {lead.recordOrigin === 'seed' && (
+              <span className="lead-badge seed-badge">Starter example</span>
+            )}
+          </div>
+          <h3>{lead.business.name}</h3>
+        </div>
+        <time dateTime={lead.updatedAt}>
+          {new Intl.DateTimeFormat('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          }).format(new Date(lead.updatedAt))}
+        </time>
+      </div>
+
+      <div className="lead-card-details">
+        {lead.primaryContact.name && (
+          <p>
+            <span>Contact</span>
+            {lead.primaryContact.name}
+          </p>
+        )}
+        {lead.primaryContact.email && (
+          <p>
+            <span>Email</span>
+            <a href={`mailto:${lead.primaryContact.email}`}>
+              {lead.primaryContact.email}
+            </a>
+          </p>
+        )}
+        {lead.primaryContact.phone && (
+          <p>
+            <span>Phone</span>
+            <a href={`tel:${lead.primaryContact.phone}`}>
+              {lead.primaryContact.phone}
+            </a>
+          </p>
+        )}
+        {lead.business.website && (
+          <p>
+            <span>Website</span>
+            <a href={lead.business.website} target="_blank" rel="noreferrer">
+              {lead.business.website}
+            </a>
+          </p>
+        )}
+        {location && (
+          <p>
+            <span>Location</span>
+            {location}
+          </p>
+        )}
+        {lead.business.industry && (
+          <p>
+            <span>Industry</span>
+            {lead.business.industry}
+          </p>
+        )}
+      </div>
+
+      {lead.business.notes && (
+        <p className="lead-notes">{lead.business.notes}</p>
+      )}
+    </article>
+  )
+}
