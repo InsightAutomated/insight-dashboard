@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { activityService } from '../../shared/activity/activity.service'
 import { LeadStorageError, leadRepository } from './lead.repository'
 import {
+  leadStageLabels,
   leadStages,
   type Lead,
   type LeadDraft,
@@ -96,11 +98,12 @@ export function useLeadPipeline() {
   const stageTotals = useMemo(() => getLeadStageTotals(leads), [leads])
 
   function addLead(draft: LeadDraft) {
+    let newLead: Lead
+
     try {
-      const newLead = leadRepository.create(draft)
+      newLead = leadRepository.create(draft)
       setLeads((currentLeads) => [newLead, ...currentLeads])
       setStorageError(null)
-      return true
     } catch (error) {
       setStorageError(
         error instanceof LeadStorageError
@@ -109,6 +112,21 @@ export function useLeadPipeline() {
       )
       return false
     }
+
+    activityService.recordLeadCreated({
+      entityId: newLead.id,
+      title: newLead.business.name,
+      description: newLead.primaryContact.name
+        ? `${newLead.primaryContact.name} · ${leadStageLabels[newLead.pipeline.stage]}`
+        : `Stage: ${leadStageLabels[newLead.pipeline.stage]}`,
+      metadata: {
+        stage: newLead.pipeline.stage,
+        status: newLead.pipeline.status,
+        sourceKind: newLead.provenance.kind,
+      },
+    })
+
+    return true
   }
 
   return {

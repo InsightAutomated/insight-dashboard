@@ -12,6 +12,7 @@ import {
   LeadView,
 } from '../modules/leads/LeadView'
 import { useLeadPipeline } from '../modules/leads/useLeadPipeline'
+import { RecentActivity } from '../shared/components/RecentActivity'
 import { ViewHeading } from '../shared/components/ViewHeading'
 import { moduleRegistry, type ModuleId } from './moduleRegistry'
 
@@ -201,6 +202,8 @@ function DashboardView({
         hasStorageError={Boolean(storageError)}
         onOpenKnowledge={onOpenKnowledge}
       />
+
+      <RecentActivity />
     </>
   )
 }

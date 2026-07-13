@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
+import { activityService } from '../../shared/activity/activity.service'
 import {
   KnowledgeStorageError,
   knowledgeRepository,
 } from './knowledge.repository'
-import type {
-  KnowledgeEntry,
-  KnowledgeEntryDraft,
-  KnowledgeSourceKind,
-  ProcessingStatus,
+import {
+  processingStatusLabels,
+  sourceKindLabels,
+  type KnowledgeEntry,
+  type KnowledgeEntryDraft,
+  type KnowledgeSourceKind,
+  type ProcessingStatus,
 } from './knowledge.types'
 
 type SourceFilter = KnowledgeSourceKind | 'all'
@@ -73,11 +76,12 @@ export function useKnowledgeLibrary() {
   }, [entries, query, sourceFilter, statusFilter])
 
   function addEntry(draft: KnowledgeEntryDraft) {
+    let newEntry: KnowledgeEntry
+
     try {
-      const newEntry = knowledgeRepository.create(draft)
+      newEntry = knowledgeRepository.create(draft)
       setEntries((currentEntries) => [newEntry, ...currentEntries])
       setStorageError(null)
-      return true
     } catch (error) {
       setStorageError(
         error instanceof KnowledgeStorageError
@@ -86,6 +90,18 @@ export function useKnowledgeLibrary() {
       )
       return false
     }
+
+    activityService.recordKnowledgeEntryCreated({
+      entityId: newEntry.id,
+      title: newEntry.content.title,
+      description: `${sourceKindLabels[newEntry.provenance.kind]} · ${processingStatusLabels[newEntry.processing.status]}`,
+      metadata: {
+        sourceKind: newEntry.provenance.kind,
+        processingStatus: newEntry.processing.status,
+      },
+    })
+
+    return true
   }
 
   return {
