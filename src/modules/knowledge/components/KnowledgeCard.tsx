@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import {
   processingStatusLabels,
   sourceKindLabels,
@@ -6,11 +7,36 @@ import {
 
 type KnowledgeCardProps = {
   entry: KnowledgeEntry
+  isSelected?: boolean
 }
 
-export function KnowledgeCard({ entry }: KnowledgeCardProps) {
+export function KnowledgeCard({
+  entry,
+  isSelected = false,
+}: KnowledgeCardProps) {
+  const cardRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (!isSelected || !cardRef.current) {
+      return
+    }
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    cardRef.current.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'center',
+    })
+    cardRef.current.focus({ preventScroll: true })
+  }, [isSelected])
+
   return (
-    <article className="knowledge-card">
+    <article
+      ref={cardRef}
+      className={`knowledge-card ${isSelected ? 'search-target' : ''}`}
+      tabIndex={-1}
+    >
       <div className="knowledge-card-header">
         <div className="knowledge-badges">
           <span className="knowledge-badge">

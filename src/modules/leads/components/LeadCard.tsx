@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import {
   leadSourceKindLabels,
   leadStageLabels,
@@ -7,15 +8,36 @@ import {
 
 type LeadCardProps = {
   lead: Lead
+  isSelected?: boolean
 }
 
-export function LeadCard({ lead }: LeadCardProps) {
+export function LeadCard({ lead, isSelected = false }: LeadCardProps) {
+  const cardRef = useRef<HTMLElement>(null)
   const location = [lead.business.city, lead.business.state]
     .filter(Boolean)
     .join(', ')
 
+  useEffect(() => {
+    if (!isSelected || !cardRef.current) {
+      return
+    }
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    cardRef.current.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'center',
+    })
+    cardRef.current.focus({ preventScroll: true })
+  }, [isSelected])
+
   return (
-    <article className="lead-card">
+    <article
+      ref={cardRef}
+      className={`lead-card ${isSelected ? 'search-target' : ''}`}
+      tabIndex={-1}
+    >
       <div className="lead-card-header">
         <div>
           <div className="lead-badges">

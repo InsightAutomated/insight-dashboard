@@ -14,9 +14,13 @@ export type KnowledgeIntent = 'create' | 'search' | null
 export function KnowledgeView({
   intent = null,
   onIntentHandled,
+  selectedEntryId,
+  onSelectionClear,
 }: {
   intent?: KnowledgeIntent
   onIntentHandled?: () => void
+  selectedEntryId?: string
+  onSelectionClear?: () => void
 }) {
   const library = useKnowledgeLibrary()
 
@@ -50,9 +54,18 @@ export function KnowledgeView({
             sourceFilter={library.sourceFilter}
             statusFilter={library.statusFilter}
             resultCount={library.filteredEntries.length}
-            onQueryChange={library.setQuery}
-            onSourceChange={library.setSourceFilter}
-            onStatusChange={library.setStatusFilter}
+            onQueryChange={(query) => {
+              onSelectionClear?.()
+              library.setQuery(query)
+            }}
+            onSourceChange={(source) => {
+              onSelectionClear?.()
+              library.setSourceFilter(source)
+            }}
+            onStatusChange={(status) => {
+              onSelectionClear?.()
+              library.setStatusFilter(status)
+            }}
             shouldFocusSearch={intent === 'search'}
             onFocusHandled={onIntentHandled}
           />
@@ -62,7 +75,11 @@ export function KnowledgeView({
           ) : library.filteredEntries.length > 0 ? (
             <div className="knowledge-list">
               {library.filteredEntries.map((entry) => (
-                <KnowledgeCard key={entry.id} entry={entry} />
+                <KnowledgeCard
+                  key={entry.id}
+                  entry={entry}
+                  isSelected={entry.id === selectedEntryId}
+                />
               ))}
             </div>
           ) : (

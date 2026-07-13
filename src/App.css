@@ -889,6 +889,129 @@ button {
   font-size: 0.72rem;
 }
 
+.global-search-panel {
+  margin-bottom: 24px;
+}
+
+.global-search-field input {
+  font-size: 0.95rem;
+}
+
+.global-search-hint {
+  margin: 10px 0 0;
+  color: #707c77;
+  font-size: 0.74rem;
+  text-align: left;
+}
+
+.global-search-state {
+  margin-top: 14px;
+  padding: 24px;
+  color: #7f8b86;
+  border: 1px solid #242b2b;
+  border-radius: 10px;
+  background: #0a0d0d;
+  text-align: center;
+}
+
+.global-search-state strong {
+  color: #dce4e0;
+}
+
+.global-search-state p {
+  margin: 6px 0 0;
+}
+
+.global-search-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.global-search-group {
+  min-width: 0;
+}
+
+.global-search-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.global-search-group-heading h4 {
+  margin: 0;
+  color: #aeb8b3;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.global-search-group-heading span {
+  color: #00f56a;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.global-search-result-list {
+  display: grid;
+  gap: 8px;
+}
+
+.global-search-result {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 13px 14px;
+  color: #f4f7f5;
+  border: 1px solid #293030;
+  border-radius: 9px;
+  background: #0b0f0f;
+  cursor: pointer;
+  text-align: left;
+}
+
+.global-search-result:hover,
+.global-search-result:focus-visible {
+  border-color: rgba(0, 245, 106, 0.5);
+  outline: none;
+  background: rgba(0, 245, 106, 0.05);
+  box-shadow: 0 0 0 3px rgba(0, 245, 106, 0.08);
+}
+
+.global-search-result > span {
+  color: #00f56a;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.global-search-result strong {
+  overflow-wrap: anywhere;
+}
+
+.global-search-result p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: #7f8b86;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.knowledge-card.search-target,
+.lead-card.search-target {
+  border-color: #00f56a;
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(0, 245, 106, 0.1),
+    0 0 28px rgba(0, 245, 106, 0.12);
+}
+
 @media (max-width: 850px) {
   .dashboard-layout {
     grid-template-columns: 1fr;
@@ -994,5 +1117,9 @@ button {
     align-items: flex-start;
     flex-direction: column;
     gap: 7px;
+  }
+
+  .global-search-groups {
+    grid-template-columns: 1fr;
   }
 }

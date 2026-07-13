@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import '../App.css'
 import {
   KnowledgeSummaryCard,
@@ -6,14 +6,21 @@ import {
   RecentKnowledgeWidget,
   type KnowledgeIntent,
 } from '../modules/knowledge/KnowledgeView'
+import { createKnowledgeSearchRecords } from '../modules/knowledge/knowledge.search'
 import { useKnowledgeLibrary } from '../modules/knowledge/useKnowledgeLibrary'
 import {
   LeadPipelineSummary,
   LeadView,
 } from '../modules/leads/LeadView'
+import { createLeadSearchRecords } from '../modules/leads/lead.search'
 import { useLeadPipeline } from '../modules/leads/useLeadPipeline'
 import { RecentActivity } from '../shared/components/RecentActivity'
+import { GlobalSearch } from '../shared/components/GlobalSearch'
 import { ViewHeading } from '../shared/components/ViewHeading'
+import type {
+  GlobalSearchResult,
+  GlobalSearchSelection,
+} from '../shared/search/globalSearch.types'
 import { moduleRegistry, type ModuleId } from './moduleRegistry'
 
 function App() {
@@ -21,10 +28,28 @@ function App() {
     useState<ModuleId>('dashboard')
   const [knowledgeIntent, setKnowledgeIntent] =
     useState<KnowledgeIntent>(null)
+  const [searchSelection, setSearchSelection] =
+    useState<GlobalSearchSelection | null>(null)
 
   function openKnowledge(intent: KnowledgeIntent = null) {
+    setSearchSelection(null)
     setKnowledgeIntent(intent)
     setActiveModuleId('knowledge')
+  }
+
+  function openSearchResult(result: GlobalSearchResult) {
+    setKnowledgeIntent(null)
+    setSearchSelection({
+      module: result.module,
+      entityId: result.entityId,
+    })
+    setActiveModuleId(result.module)
+  }
+
+  function openModule(moduleId: ModuleId) {
+    setKnowledgeIntent(null)
+    setSearchSelection(null)
+    setActiveModuleId(moduleId)
   }
 
   const moduleViews: Record<ModuleId, ReactNode> = {
@@ -33,15 +58,31 @@ function App() {
         onOpenKnowledge={() => openKnowledge()}
         onAddKnowledge={() => openKnowledge('create')}
         onSearchKnowledge={() => openKnowledge('search')}
+        onSelectSearchResult={openSearchResult}
       />
     ),
-    leads: <LeadView />,
+    leads: (
+      <LeadView
+        selectedLeadId={
+          searchSelection?.module === 'leads'
+            ? searchSelection.entityId
+            : undefined
+        }
+        onSelectionClear={() => setSearchSelection(null)}
+      />
+    ),
     clients: <ClientsView />,
     projects: <ProjectsView />,
     knowledge: (
       <KnowledgeView
         intent={knowledgeIntent}
         onIntentHandled={() => setKnowledgeIntent(null)}
+        selectedEntryId={
+          searchSelection?.module === 'knowledge'
+            ? searchSelection.entityId
+            : undefined
+        }
+        onSelectionClear={() => setSearchSelection(null)}
       />
     ),
     research: <ResearchView />,
@@ -72,7 +113,7 @@ function App() {
                 aria-current={
                   activeModuleId === module.id ? 'page' : undefined
                 }
-                onClick={() => setActiveModuleId(module.id)}
+                onClick={() => openModule(module.id)}
               >
                 {module.label}
               </button>
@@ -90,10 +131,12 @@ function DashboardView({
   onOpenKnowledge,
   onAddKnowledge,
   onSearchKnowledge,
+  onSelectSearchResult,
 }: {
   onOpenKnowledge: () => void
   onAddKnowledge: () => void
   onSearchKnowledge: () => void
+  onSelectSearchResult: (result: GlobalSearchResult) => void
 }) {
   const { entries, isLoading, storageError } = useKnowledgeLibrary()
   const {
@@ -102,6 +145,13 @@ function DashboardView({
     isLoading: leadsAreLoading,
     storageError: leadStorageError,
   } = useLeadPipeline()
+  const globalSearchRecords = useMemo(
+    () => [
+      ...createKnowledgeSearchRecords(entries),
+      ...createLeadSearchRecords(leads),
+    ],
+    [entries, leads],
+  )
 
   return (
     <>
@@ -113,6 +163,12 @@ function DashboardView({
           workflows, and AI tools.
         </p>
       </section>
+
+      <GlobalSearch
+        records={globalSearchRecords}
+        isLoading={isLoading || leadsAreLoading}
+        onSelectResult={onSelectSearchResult}
+      />
 
       <section className="summary-grid">
         <article className="summary-card">

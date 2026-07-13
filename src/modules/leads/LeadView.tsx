@@ -9,7 +9,13 @@ import {
 } from './lead.types'
 import { useLeadPipeline } from './useLeadPipeline'
 
-export function LeadView() {
+export function LeadView({
+  selectedLeadId,
+  onSelectionClear,
+}: {
+  selectedLeadId?: string
+  onSelectionClear?: () => void
+}) {
   const pipeline = useLeadPipeline()
 
   return (
@@ -38,9 +44,18 @@ export function LeadView() {
             stageFilter={pipeline.stageFilter}
             statusFilter={pipeline.statusFilter}
             resultCount={pipeline.filteredLeads.length}
-            onQueryChange={pipeline.setQuery}
-            onStageChange={pipeline.setStageFilter}
-            onStatusChange={pipeline.setStatusFilter}
+            onQueryChange={(query) => {
+              onSelectionClear?.()
+              pipeline.setQuery(query)
+            }}
+            onStageChange={(stage) => {
+              onSelectionClear?.()
+              pipeline.setStageFilter(stage)
+            }}
+            onStatusChange={(status) => {
+              onSelectionClear?.()
+              pipeline.setStatusFilter(status)
+            }}
           />
 
           {pipeline.isLoading ? (
@@ -48,7 +63,11 @@ export function LeadView() {
           ) : pipeline.filteredLeads.length > 0 ? (
             <div className="lead-list">
               {pipeline.filteredLeads.map((lead) => (
-                <LeadCard key={lead.id} lead={lead} />
+                <LeadCard
+                  key={lead.id}
+                  lead={lead}
+                  isSelected={lead.id === selectedLeadId}
+                />
               ))}
             </div>
           ) : (
