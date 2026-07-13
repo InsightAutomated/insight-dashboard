@@ -1,11 +1,23 @@
-import { useState } from 'react'
-import './App.css'
-
-type View = 'Dashboard' | 'Clients' | 'Projects' | 'Research'
+import { useState, type ReactNode } from 'react'
+import '../App.css'
+import {
+  KnowledgeSummaryCard,
+  KnowledgeView,
+} from '../modules/knowledge/KnowledgeView'
+import { ViewHeading } from '../shared/components/ViewHeading'
+import { moduleRegistry, type ModuleId } from './moduleRegistry'
 
 function App() {
-  const [activeView, setActiveView] = useState<View>('Dashboard')
-  const views: View[] = ['Dashboard', 'Clients', 'Projects', 'Research']
+  const [activeModuleId, setActiveModuleId] =
+    useState<ModuleId>('dashboard')
+
+  const moduleViews: Record<ModuleId, ReactNode> = {
+    dashboard: <DashboardView />,
+    clients: <ClientsView />,
+    projects: <ProjectsView />,
+    knowledge: <KnowledgeView />,
+    research: <ResearchView />,
+  }
 
   return (
     <div className="app-shell">
@@ -24,26 +36,23 @@ function App() {
       <div className="dashboard-layout">
         <aside className="sidebar">
           <nav aria-label="Dashboard navigation">
-            {views.map((view) => (
+            {moduleRegistry.map((module) => (
               <button
-                key={view}
-                className={`nav-item ${activeView === view ? 'active' : ''}`}
+                key={module.id}
+                className={`nav-item ${activeModuleId === module.id ? 'active' : ''}`}
                 type="button"
-                aria-current={activeView === view ? 'page' : undefined}
-                onClick={() => setActiveView(view)}
+                aria-current={
+                  activeModuleId === module.id ? 'page' : undefined
+                }
+                onClick={() => setActiveModuleId(module.id)}
               >
-                {view}
+                {module.label}
               </button>
             ))}
           </nav>
         </aside>
 
-        <main className="main-content">
-          {activeView === 'Dashboard' && <DashboardView />}
-          {activeView === 'Clients' && <ClientsView />}
-          {activeView === 'Projects' && <ProjectsView />}
-          {activeView === 'Research' && <ResearchView />}
-        </main>
+        <main className="main-content">{moduleViews[activeModuleId]}</main>
       </div>
     </div>
   )
@@ -52,54 +61,56 @@ function App() {
 function DashboardView() {
   return (
     <>
-          <section className="welcome-section">
-            <p className="eyebrow">COMMAND CENTER</p>
-            <h2>Good evening, Steve.</h2>
-            <p>
-              This is where we will manage Insight Automated’s clients,
-              projects, workflows, and AI tools.
-            </p>
-          </section>
+      <section className="welcome-section">
+        <p className="eyebrow">COMMAND CENTER</p>
+        <h2>Good evening, Steve.</h2>
+        <p>
+          This is where we will manage Insight Automated’s clients, projects,
+          workflows, and AI tools.
+        </p>
+      </section>
 
-          <section className="summary-grid">
-            <article className="summary-card">
-              <span>Active Clients</span>
-              <strong>1</strong>
-            </article>
+      <section className="summary-grid">
+        <article className="summary-card">
+          <span>Active Clients</span>
+          <strong>1</strong>
+        </article>
 
-            <article className="summary-card">
-              <span>Open Projects</span>
-              <strong>2</strong>
-            </article>
+        <article className="summary-card">
+          <span>Open Projects</span>
+          <strong>2</strong>
+        </article>
 
-            <article className="summary-card">
-              <span>Automations Running</span>
-              <strong>0</strong>
-            </article>
-          </section>
+        <article className="summary-card">
+          <span>Automations Running</span>
+          <strong>0</strong>
+        </article>
 
-          <section className="panel">
-            <div className="panel-heading">
-              <p className="eyebrow">CURRENT WORK</p>
-              <h3>Active Projects</h3>
-            </div>
+        <KnowledgeSummaryCard />
+      </section>
 
-            <div className="project-row">
-              <div>
-                <strong>Team Fracture Website</strong>
-                <p>Website, checkout, and launch preparation</p>
-              </div>
-              <span>65%</span>
-            </div>
+      <section className="panel">
+        <div className="panel-heading">
+          <p className="eyebrow">CURRENT WORK</p>
+          <h3>Active Projects</h3>
+        </div>
 
-            <div className="project-row">
-              <div>
-                <strong>Insight Dashboard</strong>
-                <p>Building the business operating system</p>
-              </div>
-              <span>10%</span>
-            </div>
-          </section>
+        <div className="project-row">
+          <div>
+            <strong>Team Fracture Website</strong>
+            <p>Website, checkout, and launch preparation</p>
+          </div>
+          <span>65%</span>
+        </div>
+
+        <div className="project-row">
+          <div>
+            <strong>Insight Dashboard</strong>
+            <p>Building the business operating system</p>
+          </div>
+          <span>10%</span>
+        </div>
+      </section>
     </>
   )
 }
@@ -184,24 +195,6 @@ function ResearchView() {
         <p>New intelligence will appear here as it is collected and organized.</p>
       </section>
     </>
-  )
-}
-
-function ViewHeading({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow: string
-  title: string
-  description: string
-}) {
-  return (
-    <section className="welcome-section">
-      <p className="eyebrow">{eyebrow}</p>
-      <h2>{title}</h2>
-      <p>{description}</p>
-    </section>
   )
 }
 
