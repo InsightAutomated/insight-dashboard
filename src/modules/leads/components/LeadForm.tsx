@@ -248,8 +248,8 @@ export function LeadForm({ onSubmit, initialLead, onCancel }: LeadFormProps) {
       </div>
 
       <div className="form-grid">
-        <label className="field"><span>Last contact</span><input type="date" value={lastContactDate} onChange={(event) => setLastContactDate(event.target.value)} /></label>
-        <label className="field"><span>Next follow-up</span><input type="date" value={nextFollowUpDate} onChange={(event) => setNextFollowUpDate(event.target.value)} /></label>
+        <label className="field"><span>Last contact</span><input type="date" value={lastContactDate} onInput={(event) => setLastContactDate(event.currentTarget.value)} onChange={(event) => setLastContactDate(event.target.value)} /></label>
+        <label className="field"><span>Next follow-up</span><input type="date" value={nextFollowUpDate} onInput={(event) => setNextFollowUpDate(event.currentTarget.value)} onChange={(event) => setNextFollowUpDate(event.target.value)} /></label>
       </div>
 
       <label className="field"><span>Next action</span><input value={nextAction} onChange={(event) => setNextAction(event.target.value)} placeholder="Call, email, prepare estimate…" /></label>
