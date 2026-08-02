@@ -1,32 +1,73 @@
-# React + TypeScript + Vite
+# Insight OS
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Insight OS is Insight Automated’s people-first business command center. It keeps prospects, follow-ups, clients, projects, proposals, tasks, knowledge, and research in one focused workspace.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Requirements: Node.js 20 or newer.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Without cloud environment variables, the app runs in local mode and preserves data in the current browser’s `localStorage`. Existing V1 storage keys remain unchanged; newer lead fields are added through safe normalization and legacy `qualified`/`proposal` stages are mapped to `discovery`/`proposal-sent` when read.
+
+## Verify
+
+```bash
+npm run test
+npm run lint
+npm run build
+```
+
+## Deploy to Netlify
+
+1. Import `https://github.com/InsightAutomated/insight-dashboard` into Netlify.
+2. Netlify reads `netlify.toml`: build command `npm run build`, publish directory `dist`.
+3. Deploy. The included SPA redirect makes `/leads`, `/tasks`, and other routes refresh safely.
+4. For local-only mode, no environment variables are required.
+5. For private cross-device backup, create a Supabase project, run `supabase/migrations/202608020001_insight_os_v1.sql`, and add the two variables below in Netlify’s environment settings.
+
+Do not commit a real `.env` file. Netlify builds should use Node 20 or newer.
+
+## Optional Supabase cloud access
+
+Copy `.env.example` to `.env.local` and provide:
+
+```text
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
+```
+
+When configured, Insight OS requires Supabase email/password authentication. Each user can explicitly save a private cloud backup or restore it on another device. Restore downloads a local safety copy before replacing matching Insight OS keys. Data is never silently uploaded, and unrelated browser storage is never touched.
+
+The SQL migration enables row-level security so authenticated users can access only their own data. `business_records` is included for future record-level synchronization; V1 uses the safer user-controlled `workspace_snapshots` flow. Cloud behavior must be verified against the actual Supabase project before relying on it as the only backup.
+
+## Data maintenance
+
+- Export leads regularly from the Leads page as CSV.
+- Use **Back up now** after meaningful work when cloud mode is enabled.
+- Before clearing browser data, verify a recent CSV export or cloud backup exists.
+- Do not change the existing `insight-os.*.v1` keys without adding a migration.
+- The starter lead/knowledge/project records are clearly marked examples.
+
+## Revenue workflow
+
+1. Add or import a lead.
+2. Set opportunity value, next action, and follow-up date.
+3. Create tasks and work the Dashboard’s overdue/today queues.
+4. Convert a won lead to a client.
+5. Start a related project and proposal from the record.
+6. Preview or print the proposal to PDF and update its status.
+7. Accepted or declined lead proposals update the related lead outcome.
+
+Editable outreach copy is in `docs/outreach-templates.md`.
+
+## Current limitations
+
+- Local mode is device/browser-specific.
+- Cloud V1 is explicit snapshot backup/restore, not real-time per-record synchronization.
+- Supabase and Netlify deployment require Steve’s own project/account access.
+- Lead conversion creates a new client; duplicate detection is manual.
+- Public prospect research is intentionally not bundled unless each record is verified from current public sources.
