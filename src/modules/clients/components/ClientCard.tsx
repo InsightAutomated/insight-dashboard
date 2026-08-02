@@ -19,9 +19,15 @@ function formatDate(date: string) {
 export function ClientCard({
   client,
   isSelected = false,
+  onEdit, onDelete, onStartProject, onStartProposal, onCreateTask,
 }: {
   client: Client
   isSelected?: boolean
+  onEdit?: () => void
+  onDelete?: () => void
+  onStartProject?: () => void
+  onStartProposal?: () => void
+  onCreateTask?: () => void
 }) {
   const cardRef = useRef<HTMLElement>(null)
   const contactName = [
@@ -138,9 +144,10 @@ export function ClientCard({
       </div>
 
       <div className="client-card-details">
-        {client.primaryContact.email && <Detail label="Email" value={client.primaryContact.email} />}
-        {client.primaryContact.cellPhone && <Detail label="Cell" value={client.primaryContact.cellPhone} />}
-        {client.primaryContact.officePhone && <Detail label="Office" value={client.primaryContact.officePhone} />}
+        {client.primaryContact.email && <p><span>Email</span><a href={`mailto:${client.primaryContact.email}`}>{client.primaryContact.email}</a></p>}
+        {client.primaryContact.cellPhone && <p><span>Cell</span><a href={`tel:${client.primaryContact.cellPhone}`}>{client.primaryContact.cellPhone}</a></p>}
+        {client.primaryContact.officePhone && <p><span>Office</span><a href={`tel:${client.primaryContact.officePhone}`}>{client.primaryContact.officePhone}</a></p>}
+        {client.company.website && <p><span>Website</span><a href={client.company.website} target="_blank" rel="noreferrer">{client.company.website}</a></p>}
         {client.company.industry && <Detail label="Industry" value={client.company.industry} />}
         {(client.company.city || client.company.state) && (
           <Detail label="Location" value={[client.company.city, client.company.state].filter(Boolean).join(', ')} />
@@ -179,6 +186,13 @@ export function ClientCard({
           ))}
         </details>
       )}
+      <div className="record-actions">
+        <button type="button" className="secondary-button" onClick={onEdit}>Edit</button>
+        <button type="button" className="secondary-button" onClick={onStartProject}>Start project</button>
+        <button type="button" className="secondary-button" onClick={onStartProposal}>Start proposal</button>
+        <button type="button" className="secondary-button" onClick={onCreateTask}>Add task</button>
+        <button type="button" className="danger-button" onClick={onDelete}>Delete</button>
+      </div>
     </article>
   )
 }

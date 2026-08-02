@@ -54,6 +54,18 @@ export const activityService = {
     })
   },
 
+  recordLeadUpdated(input: CreationEventInput) {
+    return recordEvent({ eventType: 'lead.updated', module: 'leads', action: 'updated', ...input })
+  },
+
+  recordLeadDeleted(input: CreationEventInput) {
+    return recordEvent({ eventType: 'lead.deleted', module: 'leads', action: 'deleted', ...input })
+  },
+
+  recordLeadConverted(input: CreationEventInput) {
+    return recordEvent({ eventType: 'lead.converted', module: 'leads', action: 'converted', ...input })
+  },
+
   recordProjectCreated(input: CreationEventInput) {
     return recordEvent({
       eventType: 'project.created',
@@ -79,6 +91,10 @@ export const activityService = {
       action: 'created',
       ...input,
     })
+  },
+
+  recordGeneric(draft: ActivityEventDraft) {
+    return recordEvent(draft)
   },
 
   subscribe(listener: ActivityListener) {

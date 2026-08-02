@@ -134,6 +134,31 @@ export function useProjectPortfolio() {
     return true
   }
 
+  function updateProject(id: string, draft: ProjectDraft) {
+    try {
+      const updated = projectRepository.update(id, draft)
+      setProjects((current) => current.map((project) => project.id === id ? updated : project))
+      activityService.recordGeneric({ eventType: 'project.updated', module: 'projects', action: 'updated', entityId: id, title: updated.name })
+      return true
+    } catch (error) {
+      setStorageError(error instanceof ProjectStorageError ? error.message : 'The project could not be updated.')
+      return false
+    }
+  }
+
+  function deleteProject(id: string) {
+    try {
+      const project = projects.find((item) => item.id === id)
+      projectRepository.remove(id)
+      setProjects((current) => current.filter((item) => item.id !== id))
+      if (project) activityService.recordGeneric({ eventType: 'project.deleted', module: 'projects', action: 'deleted', entityId: id, title: project.name })
+      return true
+    } catch (error) {
+      setStorageError(error instanceof ProjectStorageError ? error.message : 'The project could not be deleted.')
+      return false
+    }
+  }
+
   return {
     projects,
     filteredProjects,
@@ -147,5 +172,7 @@ export function useProjectPortfolio() {
     setStatusFilter,
     setTypeFilter,
     addProject,
+    updateProject,
+    deleteProject,
   }
 }

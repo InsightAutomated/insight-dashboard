@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { activityService } from '../../shared/activity/activity.service'
+import { leadRepository } from '../leads/lead.repository'
 import { calculateProposalPortfolioValue } from './proposal.calculations'
 import {
   ProposalStorageError,
@@ -134,6 +135,11 @@ export function useProposalLibrary() {
         current.map((proposal) => (proposal.id === id ? updated : proposal)),
       )
       setStorageError(null)
+      activityService.recordGeneric({ eventType: 'proposal.updated', module: 'proposals', action: 'updated', entityId: id, title: updated.identity.title, description: proposalStatusLabels[updated.workflow.status] })
+      if (updated.identity.relatedRecord.type === 'lead' && updated.identity.relatedRecord.id && ['accepted', 'declined'].includes(updated.workflow.status)) {
+        const lead = leadRepository.list().find((item) => item.id === updated.identity.relatedRecord.id)
+        if (lead) leadRepository.update(lead.id, { business: lead.business, primaryContact: lead.primaryContact, provenance: lead.provenance, pipeline: { ...lead.pipeline, stage: updated.workflow.status === 'accepted' ? 'won' : 'lost', status: updated.workflow.status === 'accepted' ? 'archived' : lead.pipeline.status } })
+      }
       return updated
     } catch (error) {
       setStorageError(

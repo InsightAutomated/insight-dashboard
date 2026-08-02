@@ -104,4 +104,18 @@ export const projectRepository = {
 
     return project
   },
+
+  update(id: string, draft: ProjectDraft): Project {
+    const portfolio = readStoredPortfolio() ?? initializePortfolio()
+    const existing = portfolio.projects.find((project) => project.id === id)
+    if (!existing) throw new ProjectStorageError('The project could not be found.')
+    const updated: Project = { ...draft, id, recordOrigin: existing.recordOrigin, createdAt: existing.createdAt, updatedAt: new Date().toISOString() }
+    writeStoredPortfolio({ ...portfolio, projects: portfolio.projects.map((project) => project.id === id ? updated : project) })
+    return updated
+  },
+
+  remove(id: string) {
+    const portfolio = readStoredPortfolio() ?? initializePortfolio()
+    writeStoredPortfolio({ ...portfolio, projects: portfolio.projects.filter((project) => project.id !== id) })
+  },
 }

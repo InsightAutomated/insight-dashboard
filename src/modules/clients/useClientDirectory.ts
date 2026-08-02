@@ -118,6 +118,30 @@ export function useClientDirectory() {
     return true
   }
 
+  function updateClient(id: string, draft: ClientDraft) {
+    try {
+      const updated = clientRepository.update(id, draft)
+      setClients((current) => current.map((client) => client.id === id ? updated : client))
+      activityService.recordGeneric({ eventType: 'client.updated', module: 'clients', action: 'updated', entityId: id, title: updated.company.name })
+      return true
+    } catch (error) {
+      setStorageError(error instanceof ClientStorageError ? error.message : 'The client could not be updated.')
+      return false
+    }
+  }
+
+  function deleteClient(id: string) {
+    try {
+      const client = clients.find((item) => item.id === id)
+      clientRepository.remove(id); setClients((current) => current.filter((item) => item.id !== id))
+      if (client) activityService.recordGeneric({ eventType: 'client.deleted', module: 'clients', action: 'deleted', entityId: id, title: client.company.name })
+      return true
+    } catch (error) {
+      setStorageError(error instanceof ClientStorageError ? error.message : 'The client could not be deleted.')
+      return false
+    }
+  }
+
   return {
     clients,
     filteredClients,
@@ -132,5 +156,7 @@ export function useClientDirectory() {
     setStatusFilter,
     setIndustryFilter,
     addClient,
+    updateClient,
+    deleteClient,
   }
 }

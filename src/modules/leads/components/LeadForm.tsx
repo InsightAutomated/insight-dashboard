@@ -6,6 +6,7 @@ import {
   leadStages,
   leadStatusLabels,
   leadStatuses,
+  type Lead,
   type LeadDraft,
   type LeadSourceKind,
   type LeadStage,
@@ -14,25 +15,32 @@ import {
 
 type LeadFormProps = {
   onSubmit: (draft: LeadDraft) => boolean
+  initialLead?: Lead | null
+  onCancel?: () => void
 }
 
 type FormErrors = Partial<
   Record<'businessName' | 'email' | 'phone' | 'website', string>
 >
 
-export function LeadForm({ onSubmit }: LeadFormProps) {
-  const [businessName, setBusinessName] = useState('')
-  const [contactName, setContactName] = useState('')
-  const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
-  const [website, setWebsite] = useState('')
-  const [city, setCity] = useState('')
-  const [state, setState] = useState('')
-  const [industry, setIndustry] = useState('')
-  const [notes, setNotes] = useState('')
-  const [stage, setStage] = useState<LeadStage>('new')
-  const [status, setStatus] = useState<LeadStatus>('active')
-  const [sourceKind, setSourceKind] = useState<LeadSourceKind>('manual')
+export function LeadForm({ onSubmit, initialLead, onCancel }: LeadFormProps) {
+  const [businessName, setBusinessName] = useState(initialLead?.business.name ?? '')
+  const [contactName, setContactName] = useState(initialLead?.primaryContact.name ?? '')
+  const [email, setEmail] = useState(initialLead?.primaryContact.email ?? '')
+  const [phone, setPhone] = useState(initialLead?.primaryContact.phone ?? '')
+  const [website, setWebsite] = useState(initialLead?.business.website ?? '')
+  const [city, setCity] = useState(initialLead?.business.city ?? '')
+  const [state, setState] = useState(initialLead?.business.state ?? '')
+  const [industry, setIndustry] = useState(initialLead?.business.industry ?? '')
+  const [notes, setNotes] = useState(initialLead?.business.notes ?? '')
+  const [stage, setStage] = useState<LeadStage>(initialLead?.pipeline.stage ?? 'new')
+  const [status, setStatus] = useState<LeadStatus>(initialLead?.pipeline.status ?? 'active')
+  const [sourceKind, setSourceKind] = useState<LeadSourceKind>(initialLead?.provenance.kind ?? 'manual')
+  const [estimatedValue, setEstimatedValue] = useState(initialLead?.pipeline.estimatedValueCents ? String(initialLead.pipeline.estimatedValueCents / 100) : '')
+  const [lastContactDate, setLastContactDate] = useState(initialLead?.pipeline.lastContactDate ?? '')
+  const [nextFollowUpDate, setNextFollowUpDate] = useState(initialLead?.pipeline.nextFollowUpDate ?? '')
+  const [nextAction, setNextAction] = useState(initialLead?.pipeline.nextAction ?? '')
+  const [owner, setOwner] = useState(initialLead?.pipeline.owner ?? 'Steve')
   const [errors, setErrors] = useState<FormErrors>({})
 
   function validate() {
@@ -87,11 +95,18 @@ export function LeadForm({ onSubmit }: LeadFormProps) {
         email: email.trim() || undefined,
         phone: phone.trim() || undefined,
       },
-      pipeline: { stage, status },
-      provenance: { kind: sourceKind },
+      pipeline: {
+        stage, status,
+        estimatedValueCents: estimatedValue ? Math.round(Number(estimatedValue) * 100) : undefined,
+        lastContactDate: lastContactDate || undefined,
+        nextFollowUpDate: nextFollowUpDate || undefined,
+        nextAction: nextAction.trim() || undefined,
+        owner: owner.trim() || undefined,
+      },
+      provenance: { kind: sourceKind, capturedAt: initialLead?.provenance.capturedAt },
     })
 
-    if (wasSaved) {
+    if (wasSaved && !initialLead) {
       setBusinessName('')
       setContactName('')
       setEmail('')
@@ -106,13 +121,14 @@ export function LeadForm({ onSubmit }: LeadFormProps) {
       setSourceKind('manual')
       setErrors({})
     }
+    if (wasSaved && initialLead) onCancel?.()
   }
 
   return (
     <form className="lead-form" onSubmit={handleSubmit} noValidate>
       <div className="panel-heading">
         <p className="eyebrow">CAPTURE</p>
-        <h3>Add lead</h3>
+        <h3>{initialLead ? 'Edit lead' : 'Add lead'}</h3>
       </div>
 
       <label className="field">
@@ -227,6 +243,18 @@ export function LeadForm({ onSubmit }: LeadFormProps) {
       </label>
 
       <div className="form-grid">
+        <label className="field"><span>Opportunity value ($)</span><input type="number" min="0" step="0.01" value={estimatedValue} onChange={(event) => setEstimatedValue(event.target.value)} /></label>
+        <label className="field"><span>Lead owner</span><input value={owner} onChange={(event) => setOwner(event.target.value)} /></label>
+      </div>
+
+      <div className="form-grid">
+        <label className="field"><span>Last contact</span><input type="date" value={lastContactDate} onChange={(event) => setLastContactDate(event.target.value)} /></label>
+        <label className="field"><span>Next follow-up</span><input type="date" value={nextFollowUpDate} onChange={(event) => setNextFollowUpDate(event.target.value)} /></label>
+      </div>
+
+      <label className="field"><span>Next action</span><input value={nextAction} onChange={(event) => setNextAction(event.target.value)} placeholder="Call, email, prepare estimate…" /></label>
+
+      <div className="form-grid">
         <label className="field">
           <span>Pipeline stage</span>
           <select
@@ -273,8 +301,9 @@ export function LeadForm({ onSubmit }: LeadFormProps) {
       </label>
 
       <button className="primary-button" type="submit">
-        Save lead
+        {initialLead ? 'Update lead' : 'Save lead'}
       </button>
+      {initialLead && <button className="secondary-button" type="button" onClick={onCancel}>Cancel</button>}
     </form>
   )
 }

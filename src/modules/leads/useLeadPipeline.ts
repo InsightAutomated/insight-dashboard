@@ -59,11 +59,15 @@ export function getLeadStageTotals(leads: Lead[]) {
     {
       new: 0,
       researching: 0,
+      'ready-for-outreach': 0,
       contacted: 0,
-      qualified: 0,
-      proposal: 0,
+      'follow-up': 0,
+      discovery: 0,
+      'proposal-sent': 0,
+      negotiation: 0,
       won: 0,
       lost: 0,
+      inactive: 0,
     },
   )
 }
@@ -129,6 +133,42 @@ export function useLeadPipeline() {
     return true
   }
 
+  function updateLead(id: string, draft: LeadDraft) {
+    try {
+      const updated = leadRepository.update(id, draft)
+      setLeads((current) => current.map((lead) => lead.id === id ? updated : lead))
+      activityService.recordLeadUpdated({ entityId: updated.id, title: updated.business.name })
+      return true
+    } catch (error) {
+      setStorageError(error instanceof LeadStorageError ? error.message : 'The lead could not be updated.')
+      return false
+    }
+  }
+
+  function deleteLead(id: string) {
+    try {
+      const lead = leads.find((item) => item.id === id)
+      leadRepository.remove(id)
+      setLeads((current) => current.filter((item) => item.id !== id))
+      if (lead) activityService.recordLeadDeleted({ entityId: id, title: lead.business.name })
+      return true
+    } catch (error) {
+      setStorageError(error instanceof LeadStorageError ? error.message : 'The lead could not be deleted.')
+      return false
+    }
+  }
+
+  function importLeads(drafts: LeadDraft[]) {
+    try {
+      const imported = leadRepository.importMany(drafts)
+      setLeads((current) => [...imported, ...current])
+      return imported.length
+    } catch (error) {
+      setStorageError(error instanceof LeadStorageError ? error.message : 'The leads could not be imported.')
+      return 0
+    }
+  }
+
   return {
     leads,
     filteredLeads,
@@ -142,5 +182,8 @@ export function useLeadPipeline() {
     setStageFilter,
     setStatusFilter,
     addLead,
+    updateLead,
+    deleteLead,
+    importLeads,
   }
 }

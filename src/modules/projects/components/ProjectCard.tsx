@@ -19,9 +19,14 @@ function formatProjectDate(date: string) {
 export function ProjectCard({
   project,
   isSelected = false,
+  onEdit, onDelete, onStartProposal, onCreateTask,
 }: {
   project: Project
   isSelected?: boolean
+  onEdit?: () => void
+  onDelete?: () => void
+  onStartProposal?: () => void
+  onCreateTask?: () => void
 }) {
   const cardRef = useRef<HTMLElement>(null)
 
@@ -110,6 +115,16 @@ export function ProjectCard({
           ))}
         </ul>
       )}
+      <div className="record-metrics">
+        <span><small>Value</small><strong>{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format((project.valueCents ?? 0) / 100)}</strong></span>
+        <span><small>Next step</small><strong>{project.nextStep || 'Not set'}</strong></span>
+      </div>
+      <div className="record-actions">
+        <button type="button" className="secondary-button" onClick={onEdit}>Edit</button>
+        <button type="button" className="secondary-button" onClick={onStartProposal}>Start proposal</button>
+        <button type="button" className="secondary-button" onClick={onCreateTask}>Add task</button>
+        <button type="button" className="danger-button" onClick={onDelete}>Delete</button>
+      </div>
     </article>
   )
 }

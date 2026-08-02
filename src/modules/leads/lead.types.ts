@@ -1,11 +1,15 @@
 export const leadStages = [
   'new',
   'researching',
+  'ready-for-outreach',
   'contacted',
-  'qualified',
-  'proposal',
+  'follow-up',
+  'discovery',
+  'proposal-sent',
+  'negotiation',
   'won',
   'lost',
+  'inactive',
 ] as const
 
 export type LeadStage = (typeof leadStages)[number]
@@ -52,6 +56,11 @@ export type LeadProvenance = {
 export type LeadPipeline = {
   stage: LeadStage
   status: LeadStatus
+  estimatedValueCents?: number
+  lastContactDate?: string
+  nextFollowUpDate?: string
+  nextAction?: string
+  owner?: string
 }
 
 export type Lead = {
@@ -77,11 +86,15 @@ export type LeadDraft = {
 export const leadStageLabels: Record<LeadStage, string> = {
   new: 'New',
   researching: 'Researching',
+  'ready-for-outreach': 'Ready for Outreach',
   contacted: 'Contacted',
-  qualified: 'Qualified',
-  proposal: 'Proposal',
+  'follow-up': 'Follow-up',
+  discovery: 'Discovery',
+  'proposal-sent': 'Proposal Sent',
+  negotiation: 'Negotiation',
   won: 'Won',
   lost: 'Lost',
+  inactive: 'Inactive',
 }
 
 export const leadStatusLabels: Record<LeadStatus, string> = {

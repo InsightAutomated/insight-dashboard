@@ -42,6 +42,10 @@ export type Project = {
   priority: ProjectPriority
   owner: string
   clientOrOrganization?: string
+  clientId?: string
+  leadId?: string
+  valueCents?: number
+  nextStep?: string
   schedule: ProjectSchedule
   notes?: string
   tags: string[]

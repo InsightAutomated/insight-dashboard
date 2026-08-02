@@ -43,7 +43,7 @@ function readStoredPipeline(): StoredLeadPipeline | null {
       throw new Error('The saved lead pipeline has an unsupported format.')
     }
 
-    return pipeline
+    return { ...pipeline, leads: pipeline.leads.map(normalizeLead) }
   } catch (error) {
     if (error instanceof LeadStorageError) {
       throw error
@@ -52,6 +52,22 @@ function readStoredPipeline(): StoredLeadPipeline | null {
     throw new LeadStorageError(
       'The saved lead pipeline could not be read. Your browser storage may be unavailable or corrupted.',
     )
+  }
+}
+
+function normalizeLead(lead: Lead): Lead {
+  const legacyStage = lead.pipeline.stage as string
+  const stage = legacyStage === 'qualified'
+    ? 'discovery'
+    : legacyStage === 'proposal'
+      ? 'proposal-sent'
+      : legacyStage
+  return {
+    ...lead,
+    business: { ...lead.business },
+    primaryContact: { ...lead.primaryContact },
+    pipeline: { ...lead.pipeline, stage: stage as Lead['pipeline']['stage'], owner: lead.pipeline.owner ?? 'Steve' },
+    provenance: { ...lead.provenance },
   }
 }
 
@@ -111,5 +127,39 @@ export const leadRepository = {
     })
 
     return lead
+  },
+
+  update(id: string, draft: LeadDraft): Lead {
+    const pipeline = readStoredPipeline() ?? initializePipeline()
+    const existing = pipeline.leads.find((lead) => lead.id === id)
+    if (!existing) throw new LeadStorageError('The lead could not be found.')
+    const updated: Lead = {
+      ...existing,
+      business: draft.business,
+      primaryContact: draft.primaryContact,
+      pipeline: draft.pipeline,
+      provenance: { ...draft.provenance, capturedAt: draft.provenance.capturedAt ?? existing.provenance.capturedAt },
+      updatedAt: new Date().toISOString(),
+    }
+    writeStoredPipeline({ ...pipeline, leads: pipeline.leads.map((lead) => lead.id === id ? updated : lead) })
+    return updated
+  },
+
+  remove(id: string) {
+    const pipeline = readStoredPipeline() ?? initializePipeline()
+    writeStoredPipeline({ ...pipeline, leads: pipeline.leads.filter((lead) => lead.id !== id) })
+  },
+
+  importMany(drafts: LeadDraft[]) {
+    const pipeline = readStoredPipeline() ?? initializePipeline()
+    const now = new Date().toISOString()
+    const leads = drafts.map((draft, index): Lead => ({
+      id: createId(), business: draft.business, primaryContact: draft.primaryContact,
+      pipeline: draft.pipeline,
+      provenance: { ...draft.provenance, capturedAt: draft.provenance.capturedAt ?? now },
+      recordOrigin: 'user', createdAt: new Date(Date.now() + index).toISOString(), updatedAt: now,
+    }))
+    writeStoredPipeline({ ...pipeline, leads: [...leads, ...pipeline.leads] })
+    return leads
   },
 }

@@ -101,4 +101,21 @@ export const clientRepository = {
 
     return client
   },
+
+  update(id: string, draft: ClientDraft): Client {
+    const directory = readStoredDirectory() ?? initializeDirectory()
+    const existing = directory.clients.find((client) => client.id === id)
+    if (!existing) throw new ClientStorageError('The client could not be found.')
+    const updated: Client = {
+      ...draft, id, recordOrigin: existing.recordOrigin, provenance: existing.provenance,
+      createdAt: existing.createdAt, updatedAt: new Date().toISOString(),
+    }
+    writeStoredDirectory({ ...directory, clients: directory.clients.map((client) => client.id === id ? updated : client) })
+    return updated
+  },
+
+  remove(id: string) {
+    const directory = readStoredDirectory() ?? initializeDirectory()
+    writeStoredDirectory({ ...directory, clients: directory.clients.filter((client) => client.id !== id) })
+  },
 }

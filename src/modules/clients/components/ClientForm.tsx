@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   clientHealthLabels,
   clientHealthOptions,
@@ -7,6 +7,7 @@ import {
   preferredContactMethodLabels,
   preferredContactMethods,
   type ClientDraft,
+  type Client,
   type ClientHealth,
   type ClientStatus,
   type PreferredContactMethod,
@@ -14,6 +15,8 @@ import {
 
 type ClientFormProps = {
   onSubmit: (draft: ClientDraft) => boolean
+  initialClient?: Client | null
+  onCancel?: () => void
 }
 
 type FormErrors = Partial<
@@ -37,8 +40,24 @@ function required(formData: FormData, name: string) {
   return String(formData.get(name) ?? '').trim()
 }
 
-export function ClientForm({ onSubmit }: ClientFormProps) {
+export function ClientForm({ onSubmit, initialClient, onCancel }: ClientFormProps) {
   const [errors, setErrors] = useState<FormErrors>({})
+  const formRef = useRef<HTMLFormElement>(null)
+
+  useEffect(() => {
+    if (!initialClient || !formRef.current) return
+    const values: Record<string, unknown> = {
+      ...initialClient.company, ...initialClient.primaryContact,
+      ...initialClient.relationshipProfile, ...initialClient.personalProfile,
+      ...initialClient.businessProfile, ...initialClient.insightRelationship,
+      companyName: initialClient.company.name, status: initialClient.status,
+      health: initialClient.health ?? '',
+    }
+    for (const [name, value] of Object.entries(values)) {
+      const control = formRef.current.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null
+      if (control) control.value = String(value ?? '')
+    }
+  }, [initialClient])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -162,17 +181,18 @@ export function ClientForm({ onSubmit }: ClientFormProps) {
       health: optional(formData, 'health') as ClientHealth | undefined,
     })
 
-    if (wasSaved) {
+    if (wasSaved && !initialClient) {
       form.reset()
       setErrors({})
     }
+    if (wasSaved && initialClient) onCancel?.()
   }
 
   return (
-    <form className="client-form" onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} className="client-form" onSubmit={handleSubmit} noValidate>
       <div className="panel-heading">
         <p className="eyebrow">PEOPLE FIRST</p>
-        <h3>Add client</h3>
+        <h3>{initialClient ? 'Edit client' : 'Add client'}</h3>
         <p>Capture what helps you know, remember, and serve this client well.</p>
       </div>
 
@@ -296,7 +316,8 @@ export function ClientForm({ onSubmit }: ClientFormProps) {
         <TextField label="Notes" name="notes" />
       </fieldset>
 
-      <button className="primary-button" type="submit">Save client</button>
+      <button className="primary-button" type="submit">{initialClient ? 'Update client' : 'Save client'}</button>
+      {initialClient && <button className="secondary-button" type="button" onClick={onCancel}>Cancel</button>}
     </form>
   )
 }

@@ -3,15 +3,27 @@ import { ClientCard } from './components/ClientCard'
 import { ClientFilters } from './components/ClientFilters'
 import { ClientForm } from './components/ClientForm'
 import { useClientDirectory } from './useClientDirectory'
+import type { Client } from './client.types'
 
 export function ClientView({
   selectedClientId,
   onSelectionClear,
+  initialClientDraft,
+  onStartProject,
+  onStartProposal,
+  onCreateTask,
 }: {
   selectedClientId?: string
   onSelectionClear?: () => void
+  initialClientDraft?: Client | null
+  onStartProject?: (client: Client) => void
+  onStartProposal?: (client: Client) => void
+  onCreateTask?: (client: Client) => void
 }) {
   const directory = useClientDirectory()
+  const [editingClient, setEditingClient] = useState<Client | null>(initialClientDraft ?? null)
+  const [sort, setSort] = useState<'updated' | 'name' | 'status'>('updated')
+  const sortedClients = [...directory.filteredClients].sort((a, b) => sort === 'name' ? a.company.name.localeCompare(b.company.name) : sort === 'status' ? a.status.localeCompare(b.status) : b.updatedAt.localeCompare(a.updatedAt))
 
   return (
     <>
@@ -30,7 +42,7 @@ export function ClientView({
 
       <div className="client-layout">
         <section className="panel client-form-panel">
-          <ClientForm onSubmit={directory.addClient} />
+          <ClientForm key={editingClient?.id ?? 'new'} initialClient={editingClient} onCancel={() => setEditingClient(null)} onSubmit={(draft) => editingClient ? directory.updateClient(editingClient.id, draft) : directory.addClient(draft)} />
         </section>
 
         <section className="client-directory" aria-label="Client directory">
@@ -53,16 +65,22 @@ export function ClientView({
               directory.setIndustryFilter(industry)
             }}
           />
+          <div className="toolbar-row"><label className="field inline-field"><span>Sort</span><select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}><option value="updated">Recently updated</option><option value="name">Company name</option><option value="status">Status</option></select></label></div>
 
           {directory.isLoading ? (
             <div className="panel compact-empty-state">Loading clients…</div>
-          ) : directory.filteredClients.length > 0 ? (
+          ) : sortedClients.length > 0 ? (
             <div className="client-list">
-              {directory.filteredClients.map((client) => (
+              {sortedClients.map((client) => (
                 <ClientCard
                   key={client.id}
                   client={client}
                   isSelected={client.id === selectedClientId}
+                  onEdit={() => setEditingClient(client)}
+                  onDelete={() => { if (window.confirm(`Delete ${client.company.name}? This cannot be undone.`)) directory.deleteClient(client.id) }}
+                  onStartProject={() => onStartProject?.(client)}
+                  onStartProposal={() => onStartProposal?.(client)}
+                  onCreateTask={() => onCreateTask?.(client)}
                 />
               ))}
             </div>
@@ -108,3 +126,4 @@ export function ClientSummary({
     </article>
   )
 }
+import { useState } from 'react'

@@ -7,6 +7,7 @@ import {
   projectTypeLabels,
   projectTypes,
   type ProjectDraft,
+  type Project,
   type ProjectPriority,
   type ProjectStatus,
   type ProjectType,
@@ -14,6 +15,9 @@ import {
 
 type ProjectFormProps = {
   onSubmit: (draft: ProjectDraft) => boolean
+  initialProject?: Project | null
+  prefill?: Partial<ProjectDraft> | null
+  onCancel?: () => void
 }
 
 type FormErrors = Partial<
@@ -37,18 +41,21 @@ function validateProjectDates(
   return dateErrors
 }
 
-export function ProjectForm({ onSubmit }: ProjectFormProps) {
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [type, setType] = useState<ProjectType>('internal')
-  const [status, setStatus] = useState<ProjectStatus>('planned')
-  const [priority, setPriority] = useState<ProjectPriority>('medium')
-  const [owner, setOwner] = useState('')
-  const [clientOrOrganization, setClientOrOrganization] = useState('')
-  const [startDate, setStartDate] = useState('')
-  const [targetDate, setTargetDate] = useState('')
-  const [notes, setNotes] = useState('')
-  const [tags, setTags] = useState('')
+export function ProjectForm({ onSubmit, initialProject, prefill, onCancel }: ProjectFormProps) {
+  const source = initialProject ?? prefill
+  const [name, setName] = useState(source?.name ?? '')
+  const [description, setDescription] = useState(source?.description ?? '')
+  const [type, setType] = useState<ProjectType>(source?.type ?? 'internal')
+  const [status, setStatus] = useState<ProjectStatus>(source?.status ?? 'planned')
+  const [priority, setPriority] = useState<ProjectPriority>(source?.priority ?? 'medium')
+  const [owner, setOwner] = useState(source?.owner ?? 'Steve')
+  const [clientOrOrganization, setClientOrOrganization] = useState(source?.clientOrOrganization ?? '')
+  const [startDate, setStartDate] = useState(source?.schedule?.startDate ?? new Date().toISOString().slice(0, 10))
+  const [targetDate, setTargetDate] = useState(source?.schedule?.targetDate ?? '')
+  const [notes, setNotes] = useState(source?.notes ?? '')
+  const [tags, setTags] = useState(source?.tags?.join(', ') ?? '')
+  const [value, setValue] = useState(source?.valueCents ? String(source.valueCents / 100) : '')
+  const [nextStep, setNextStep] = useState(source?.nextStep ?? '')
   const [errors, setErrors] = useState<FormErrors>({})
 
   function validate() {
@@ -98,6 +105,10 @@ export function ProjectForm({ onSubmit }: ProjectFormProps) {
       priority,
       owner: owner.trim(),
       clientOrOrganization: clientOrOrganization.trim() || undefined,
+      clientId: source?.clientId,
+      leadId: source?.leadId,
+      valueCents: value ? Math.round(Number(value) * 100) : undefined,
+      nextStep: nextStep.trim() || undefined,
       schedule: {
         startDate,
         targetDate: targetDate || undefined,
@@ -106,7 +117,7 @@ export function ProjectForm({ onSubmit }: ProjectFormProps) {
       tags: normalizedTags,
     })
 
-    if (wasSaved) {
+    if (wasSaved && !initialProject) {
       setName('')
       setDescription('')
       setType('internal')
@@ -120,13 +131,14 @@ export function ProjectForm({ onSubmit }: ProjectFormProps) {
       setTags('')
       setErrors({})
     }
+    if (wasSaved && initialProject) onCancel?.()
   }
 
   return (
     <form className="project-form" onSubmit={handleSubmit} noValidate>
       <div className="panel-heading">
         <p className="eyebrow">CAPTURE</p>
-        <h3>Add project</h3>
+        <h3>{initialProject ? 'Edit project' : 'Add project'}</h3>
       </div>
 
       <label className="field">
@@ -282,6 +294,11 @@ export function ProjectForm({ onSubmit }: ProjectFormProps) {
         />
       </label>
 
+      <div className="form-grid">
+        <label className="field"><span>Project value ($)</span><input type="number" min="0" step="0.01" value={value} onChange={(event) => setValue(event.target.value)} /></label>
+        <label className="field"><span>Next step</span><input value={nextStep} onChange={(event) => setNextStep(event.target.value)} /></label>
+      </div>
+
       <label className="field">
         <span>Tags</span>
         <input
@@ -293,8 +310,9 @@ export function ProjectForm({ onSubmit }: ProjectFormProps) {
       </label>
 
       <button className="primary-button" type="submit">
-        Save project
+        {initialProject ? 'Update project' : 'Save project'}
       </button>
+      {initialProject && <button type="button" className="secondary-button" onClick={onCancel}>Cancel</button>}
     </form>
   )
 }

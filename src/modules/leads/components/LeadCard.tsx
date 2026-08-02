@@ -9,9 +9,15 @@ import {
 type LeadCardProps = {
   lead: Lead
   isSelected?: boolean
+  onEdit?: () => void
+  onDelete?: () => void
+  onConvert?: () => void
+  onStartProject?: () => void
+  onStartProposal?: () => void
+  onCreateTask?: () => void
 }
 
-export function LeadCard({ lead, isSelected = false }: LeadCardProps) {
+export function LeadCard({ lead, isSelected = false, onEdit, onDelete, onConvert, onStartProject, onStartProposal, onCreateTask }: LeadCardProps) {
   const cardRef = useRef<HTMLElement>(null)
   const location = [lead.business.city, lead.business.state]
     .filter(Boolean)
@@ -113,6 +119,19 @@ export function LeadCard({ lead, isSelected = false }: LeadCardProps) {
       {lead.business.notes && (
         <p className="lead-notes">{lead.business.notes}</p>
       )}
+      <div className="record-metrics">
+        <span><small>Opportunity</small><strong>{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format((lead.pipeline.estimatedValueCents ?? 0) / 100)}</strong></span>
+        <span><small>Next follow-up</small><strong className={lead.pipeline.nextFollowUpDate && lead.pipeline.nextFollowUpDate < new Date().toISOString().slice(0, 10) ? 'overdue-text' : ''}>{lead.pipeline.nextFollowUpDate || 'Not scheduled'}</strong></span>
+        <span><small>Next action</small><strong>{lead.pipeline.nextAction || 'Needs next action'}</strong></span>
+      </div>
+      <div className="record-actions">
+        <button type="button" className="secondary-button" onClick={onEdit}>Edit</button>
+        <button type="button" className="secondary-button" onClick={onConvert}>Convert to client</button>
+        <button type="button" className="secondary-button" onClick={onStartProject}>Start project</button>
+        <button type="button" className="secondary-button" onClick={onStartProposal}>Start proposal</button>
+        <button type="button" className="secondary-button" onClick={onCreateTask}>Add task</button>
+        <button type="button" className="danger-button" onClick={onDelete}>Delete</button>
+      </div>
     </article>
   )
 }

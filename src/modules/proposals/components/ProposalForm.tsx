@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import {
   parseMoneyToCents,
 } from '../proposal.calculations'
@@ -50,12 +50,13 @@ function emptyDraft(): ProposalDraft {
       clientSituation: '',
       desiredOutcome: '',
       recommendedApproach: '',
-      howInsightWillServe: '',
+      howInsightWillServe: 'Insight Automated puts people first and technology second. We reduce repetitive administrative work so your team can focus on serving customers.',
       howThisHelpsTheClient: '',
     },
     scopeItems: [{ id: createProposalItemId('scope'), title: '', description: '' }],
     pricing: {
-      items: [{ id: createProposalItemId('price'), name: '', description: '', quantityMilliunits: 1000, unitPriceCents: 0 }],
+      items: [{ id: createProposalItemId('price'), name: 'Setup project', description: 'Initial discovery, configuration, and launch support', quantityMilliunits: 1000, unitPriceCents: 80000 }],
+      recurringMonthlyCents: 12500,
     },
     terms: {
       paymentTerms: '',
@@ -96,24 +97,27 @@ export function ProposalForm({
   onCreate,
   onUpdate,
   onCancelEdit,
+  initialSourceKey,
 }: {
   sourceCatalog: ProposalSourceCatalog
   editingProposal: Proposal | null
   onCreate: (draft: ProposalDraft) => Proposal | null
   onUpdate: (id: string, draft: ProposalDraft) => Proposal | null
   onCancelEdit: () => void
+  initialSourceKey?: string | null
 }) {
   const [draft, setDraft] = useState<ProposalDraft>(emptyDraft)
   const [sourceKey, setSourceKey] = useState('none')
   const [relatedProjectId, setRelatedProjectId] = useState('')
   const [errors, setErrors] = useState<string[]>([])
+  const appliedInitialSource = useRef<string | null>(null)
 
   useEffect(() => {
     setDraft(editingProposal ? proposalToDraft(editingProposal) : emptyDraft())
     setSourceKey(
       editingProposal?.identity.relatedRecord.id
         ? `${editingProposal.identity.relatedRecord.type}:${editingProposal.identity.relatedRecord.id}`
-        : 'none',
+        : initialSourceKey ?? 'none',
     )
     setRelatedProjectId(
       editingProposal?.identity.relatedRecord.relatedProjectId ?? '',
@@ -123,7 +127,7 @@ export function ProposalForm({
       heading?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       heading?.focus({ preventScroll: true })
     }
-  }, [editingProposal])
+  }, [editingProposal, initialSourceKey])
 
   const selectedSource = useMemo(
     () =>
@@ -228,6 +232,13 @@ export function ProposalForm({
     })
     if (asRelatedProject) setRelatedProjectId(source.id)
   }
+
+  useEffect(() => {
+    if (!editingProposal && initialSourceKey && selectedSource && appliedInitialSource.current !== initialSourceKey) {
+      applyPrefill(selectedSource, false)
+      appliedInitialSource.current = initialSourceKey
+    }
+  }, [editingProposal, initialSourceKey, selectedSource])
 
   function validate() {
     const nextErrors: string[] = []

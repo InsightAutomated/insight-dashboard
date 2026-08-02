@@ -12,7 +12,7 @@ import { ProposalForm } from './components/ProposalForm'
 import { ProposalPreview } from './components/ProposalPreview'
 import { useProposalLibrary } from './useProposalLibrary'
 
-export function ProposalView({ selectedProposalId, onSelectionClear }: { selectedProposalId?: string; onSelectionClear?: () => void }) {
+export function ProposalView({ selectedProposalId, onSelectionClear, initialSourceKey }: { selectedProposalId?: string; onSelectionClear?: () => void; initialSourceKey?: string | null }) {
   const library = useProposalLibrary()
   const { leads } = useLeadPipeline()
   const { clients } = useClientDirectory()
@@ -41,6 +41,7 @@ export function ProposalView({ selectedProposalId, onSelectionClear }: { selecte
             onCreate={library.createProposal}
             onUpdate={library.updateProposal}
             onCancelEdit={() => setEditingProposal(null)}
+            initialSourceKey={initialSourceKey}
           />
         </section>
         <section className="proposal-library" aria-label="Proposal library">

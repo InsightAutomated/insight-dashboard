@@ -12,11 +12,20 @@ import { useProjectPortfolio } from './useProjectPortfolio'
 export function ProjectView({
   selectedProjectId,
   onSelectionClear,
+  projectPrefill,
+  onStartProposal,
+  onCreateTask,
 }: {
   selectedProjectId?: string
   onSelectionClear?: () => void
+  projectPrefill?: Partial<import('./project.types').ProjectDraft> | null
+  onStartProposal?: (project: import('./project.types').Project) => void
+  onCreateTask?: (project: import('./project.types').Project) => void
 }) {
   const portfolio = useProjectPortfolio()
+  const [editingProject, setEditingProject] = useState<import('./project.types').Project | null>(null)
+  const [sort, setSort] = useState<'updated' | 'target' | 'value' | 'name'>('updated')
+  const sortedProjects = [...portfolio.filteredProjects].sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'value' ? (b.valueCents ?? 0) - (a.valueCents ?? 0) : sort === 'target' ? (a.schedule.targetDate ?? '9999').localeCompare(b.schedule.targetDate ?? '9999') : b.updatedAt.localeCompare(a.updatedAt))
 
   return (
     <>
@@ -35,7 +44,7 @@ export function ProjectView({
 
       <div className="project-layout">
         <section className="panel project-form-panel">
-          <ProjectForm onSubmit={portfolio.addProject} />
+          <ProjectForm key={editingProject?.id ?? JSON.stringify(projectPrefill) ?? 'new'} initialProject={editingProject} prefill={projectPrefill} onCancel={() => setEditingProject(null)} onSubmit={(draft) => editingProject ? portfolio.updateProject(editingProject.id, draft) : portfolio.addProject(draft)} />
         </section>
 
         <section className="project-portfolio" aria-label="Project portfolio">
@@ -57,16 +66,21 @@ export function ProjectView({
               portfolio.setTypeFilter(type)
             }}
           />
+          <div className="toolbar-row"><label className="field inline-field"><span>Sort</span><select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}><option value="updated">Recently updated</option><option value="target">Target date</option><option value="value">Project value</option><option value="name">Project name</option></select></label></div>
 
           {portfolio.isLoading ? (
             <div className="panel compact-empty-state">Loading projects…</div>
-          ) : portfolio.filteredProjects.length > 0 ? (
+          ) : sortedProjects.length > 0 ? (
             <div className="project-list">
-              {portfolio.filteredProjects.map((project) => (
+              {sortedProjects.map((project) => (
                 <ProjectCard
                   key={project.id}
                   project={project}
                   isSelected={project.id === selectedProjectId}
+                  onEdit={() => setEditingProject(project)}
+                  onDelete={() => { if (window.confirm(`Delete ${project.name}? This cannot be undone.`)) portfolio.deleteProject(project.id) }}
+                  onStartProposal={() => onStartProposal?.(project)}
+                  onCreateTask={() => onCreateTask?.(project)}
                 />
               ))}
             </div>
@@ -129,3 +143,4 @@ export function ProjectPortfolioSummary({
     </section>
   )
 }
+import { useState } from 'react'
