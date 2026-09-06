@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import '../App.css'
+import { AssistantView } from '../modules/assistant/AssistantView'
 import { ClientSummary, ClientView } from '../modules/clients/ClientView'
 import { clientRepository } from '../modules/clients/client.repository'
 import { createClientSearchRecords } from '../modules/clients/client.search'
@@ -33,7 +34,7 @@ import { RecentActivity } from '../shared/components/RecentActivity'
 import type { GlobalSearchResult, GlobalSearchSelection } from '../shared/search/globalSearch.types'
 import { moduleRegistry, type ModuleId } from './moduleRegistry'
 
-const paths: Record<ModuleId, string> = { dashboard: '/dashboard', leads: '/leads', clients: '/clients', projects: '/projects', proposals: '/proposals', tasks: '/tasks', knowledge: '/knowledge', research: '/research' }
+const paths: Record<ModuleId, string> = { dashboard: '/dashboard', leads: '/leads', clients: '/clients', projects: '/projects', proposals: '/proposals', tasks: '/tasks', knowledge: '/knowledge', research: '/research', assistant: '/assistant' }
 function moduleFromPath(): ModuleId { const entry = Object.entries(paths).find(([, path]) => location.pathname === path || location.pathname.startsWith(`${path}/`)); return (entry?.[0] as ModuleId) ?? 'dashboard' }
 
 function App() {
@@ -65,6 +66,7 @@ function App() {
     tasks: <TaskView prefill={taskPrefill} />,
     knowledge: <KnowledgeView intent={knowledgeIntent} onIntentHandled={() => setKnowledgeIntent(null)} selectedEntryId={searchSelection?.module === 'knowledge' ? searchSelection.entityId : undefined} onSelectionClear={() => setSearchSelection(null)} />,
     research: <ResearchView />,
+    assistant: <AssistantView />,
   }
   return <div className="app-shell"><header className="topbar"><button className="brand-button" onClick={() => openModule('dashboard')}><span className="eyebrow">INSIGHT AUTOMATED</span><strong>Insight OS</strong></button><div className="user-badge"><span className="status-dot" />Local workspace</div></header><div className="dashboard-layout"><aside className="sidebar"><nav aria-label="Dashboard navigation">{moduleRegistry.map((module) => <button key={module.id} className={`nav-item ${activeModuleId === module.id ? 'active' : ''}`} aria-current={activeModuleId === module.id ? 'page' : undefined} onClick={() => openModule(module.id)}>{module.label}</button>)}</nav></aside><main className="main-content">{moduleViews[activeModuleId]}</main></div></div>
 }

@@ -169,6 +169,37 @@ button {
   padding: 24px;
 }
 
+.assistant-panel {
+  max-width: 840px;
+}
+
+.assistant-panel form {
+  display: grid;
+  gap: 16px;
+}
+
+.assistant-panel .primary-button {
+  justify-self: start;
+}
+
+.assistant-panel .primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.assistant-answer {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #242b2b;
+}
+
+.assistant-answer div {
+  margin-top: 10px;
+  color: #dce4e0;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
 .panel-heading {
   margin-bottom: 12px;
 }

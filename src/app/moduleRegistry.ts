@@ -7,6 +7,7 @@ export const moduleRegistry = [
   { id: 'tasks', label: 'Tasks' },
   { id: 'knowledge', label: 'Knowledge Engine' },
   { id: 'research', label: 'Research' },
+  { id: 'assistant', label: 'AI Assistant' },
 ] as const
 
 export type ModuleId = (typeof moduleRegistry)[number]['id']
