@@ -1,3 +1,5 @@
+import { localDate } from '../lead.rules'
+import { safeHttpUrl } from '../../../shared/safeUrl'
 import { useEffect, useRef } from 'react'
 import {
   leadSourceKindLabels,
@@ -9,6 +11,7 @@ import {
 type LeadCardProps = {
   lead: Lead
   isSelected?: boolean
+  onWorkspace?: () => void
   onEdit?: () => void
   onDelete?: () => void
   onConvert?: () => void
@@ -17,8 +20,9 @@ type LeadCardProps = {
   onCreateTask?: () => void
 }
 
-export function LeadCard({ lead, isSelected = false, onEdit, onDelete, onConvert, onStartProject, onStartProposal, onCreateTask }: LeadCardProps) {
+export function LeadCard({ lead, isSelected = false, onWorkspace, onEdit, onDelete, onConvert, onStartProject, onStartProposal, onCreateTask }: LeadCardProps) {
   const cardRef = useRef<HTMLElement>(null)
+  const website = safeHttpUrl(lead.business.website)
   const location = [lead.business.city, lead.business.state]
     .filter(Boolean)
     .join(', ')
@@ -54,7 +58,7 @@ export function LeadCard({ lead, isSelected = false, onEdit, onDelete, onConvert
               {leadStatusLabels[lead.pipeline.status]}
             </span>
             <span className="lead-badge">
-              {leadSourceKindLabels[lead.provenance.kind]}
+              {lead.provenance.sourceLabel || leadSourceKindLabels[lead.provenance.kind]}
             </span>
             {lead.recordOrigin === 'seed' && (
               <span className="lead-badge seed-badge">Starter example</span>
@@ -94,10 +98,10 @@ export function LeadCard({ lead, isSelected = false, onEdit, onDelete, onConvert
             </a>
           </p>
         )}
-        {lead.business.website && (
+        {website && (
           <p>
             <span>Website</span>
-            <a href={lead.business.website} target="_blank" rel="noreferrer">
+            <a href={website} target="_blank" rel="noreferrer">
               {lead.business.website}
             </a>
           </p>
@@ -119,18 +123,18 @@ export function LeadCard({ lead, isSelected = false, onEdit, onDelete, onConvert
       {lead.business.notes && (
         <p className="lead-notes">{lead.business.notes}</p>
       )}
-      <div className="record-metrics">
+      <div className="record-metrics"><span><small>Prospect score</small><strong>{lead.revenue?.score?.total ?? "Unscored"}</strong></span><span><small>Monthly recurring</small><strong>${((lead.pipeline.estimatedMonthlyCents ?? 0)/100).toLocaleString()}</strong></span>
         <span><small>Opportunity</small><strong>{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format((lead.pipeline.estimatedValueCents ?? 0) / 100)}</strong></span>
-        <span><small>Next follow-up</small><strong className={lead.pipeline.nextFollowUpDate && lead.pipeline.nextFollowUpDate < new Date().toISOString().slice(0, 10) ? 'overdue-text' : ''}>{lead.pipeline.nextFollowUpDate || 'Not scheduled'}</strong></span>
+        <span><small>Next follow-up</small><strong className={lead.pipeline.nextFollowUpDate && lead.pipeline.nextFollowUpDate < localDate() ? 'overdue-text' : ''}>{lead.pipeline.nextFollowUpDate || 'Not scheduled'}</strong></span>
         <span><small>Next action</small><strong>{lead.pipeline.nextAction || 'Needs next action'}</strong></span>
       </div>
-      <div className="record-actions">
+      <div className="record-actions"><button type="button" className="primary-button" onClick={onWorkspace}>Open prospect workspace</button>
         <button type="button" className="secondary-button" onClick={onEdit}>Edit</button>
         <button type="button" className="secondary-button" onClick={onConvert}>Convert to client</button>
         <button type="button" className="secondary-button" onClick={onStartProject}>Start project</button>
         <button type="button" className="secondary-button" onClick={onStartProposal}>Start proposal</button>
         <button type="button" className="secondary-button" onClick={onCreateTask}>Add task</button>
-        <button type="button" className="danger-button" onClick={onDelete}>Delete</button>
+        <button type="button" className="danger-button" onClick={onDelete}>Archive</button>
       </div>
     </article>
   )

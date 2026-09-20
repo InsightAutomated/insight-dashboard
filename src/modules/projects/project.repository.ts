@@ -1,5 +1,7 @@
+import { workspaceStorage, WorkspaceBusyError } from '../../shared/workspaceStorage'
 import { starterProjects } from './project.seed'
-import type { Project, ProjectDraft } from './project.types'
+import { projectPriorities, projectStatuses, projectTypes, type Project, type ProjectDraft } from './project.types'
+import { validDate } from '../leads/lead.rules'
 
 const STORAGE_KEY = 'insight-os.project-portfolio.v1'
 const STORAGE_VERSION = 1
@@ -27,7 +29,7 @@ function createId() {
 
 function readStoredPortfolio(): StoredProjectPortfolio | null {
   try {
-    const storedValue = window.localStorage.getItem(STORAGE_KEY)
+    const storedValue = workspaceStorage.getItem(STORAGE_KEY)
 
     if (storedValue === null) {
       return null
@@ -45,6 +47,7 @@ function readStoredPortfolio(): StoredProjectPortfolio | null {
 
     return portfolio
   } catch (error) {
+    if (error instanceof WorkspaceBusyError) throw error
     if (error instanceof ProjectStorageError) {
       throw error
     }
@@ -57,12 +60,18 @@ function readStoredPortfolio(): StoredProjectPortfolio | null {
 
 function writeStoredPortfolio(portfolio: StoredProjectPortfolio) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolio))
+    workspaceStorage.setItem(STORAGE_KEY, JSON.stringify(portfolio))
   } catch {
     throw new ProjectStorageError(
       'The project portfolio could not be saved. Check that browser storage is available and has free space.',
     )
   }
+}
+
+function validateProject(draft: ProjectDraft) {
+  if (!draft.name.trim() || draft.name.trim().length < 2 || !draft.description.trim() || !draft.owner.trim() || !projectTypes.includes(draft.type) || !projectStatuses.includes(draft.status) || !projectPriorities.includes(draft.priority) || !Array.isArray(draft.tags)) throw new ProjectStorageError('Enter a project name, description, owner, type, status, priority, and tags.')
+  if (!validDate(draft.schedule.startDate) || !validDate(draft.schedule.targetDate) || (draft.schedule.targetDate && draft.schedule.targetDate < draft.schedule.startDate)) throw new ProjectStorageError('Enter valid project dates in chronological order.')
+  if (draft.valueCents !== undefined && (!Number.isSafeInteger(draft.valueCents) || draft.valueCents < 0)) throw new ProjectStorageError('Project value must be a safe nonnegative amount in cents.')
 }
 
 function initializePortfolio(): StoredProjectPortfolio {
@@ -87,6 +96,7 @@ export const projectRepository = {
   },
 
   create(draft: ProjectDraft): Project {
+    validateProject(draft)
     const portfolio = readStoredPortfolio() ?? initializePortfolio()
     const now = new Date().toISOString()
     const project: Project = {
@@ -106,6 +116,7 @@ export const projectRepository = {
   },
 
   update(id: string, draft: ProjectDraft): Project {
+    validateProject(draft)
     const portfolio = readStoredPortfolio() ?? initializePortfolio()
     const existing = portfolio.projects.find((project) => project.id === id)
     if (!existing) throw new ProjectStorageError('The project could not be found.')
@@ -116,6 +127,8 @@ export const projectRepository = {
 
   remove(id: string) {
     const portfolio = readStoredPortfolio() ?? initializePortfolio()
+    const leads=JSON.parse(workspaceStorage.getItem('insight-os.lead-pipeline.v1') || '{"leads":[]}').leads
+    if(leads.some((lead:{revenue?:{projectId?:string}})=>lead.revenue?.projectId===id)) throw new ProjectStorageError('This project is linked to a won opportunity. Mark it cancelled or completed using Edit to preserve its history.')
     writeStoredPortfolio({ ...portfolio, projects: portfolio.projects.filter((project) => project.id !== id) })
   },
 }

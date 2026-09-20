@@ -1,4 +1,6 @@
+import { workspaceStorage, WorkspaceBusyError } from '../../shared/workspaceStorage'
 import { starterKnowledgeEntries } from './knowledge.seed'
+import { knowledgeSourceKinds, processingStatuses } from './knowledge.types'
 import type {
   KnowledgeEntry,
   KnowledgeEntryDraft,
@@ -30,7 +32,7 @@ function createId() {
 
 function readStoredLibrary(): StoredKnowledgeLibrary | null {
   try {
-    const storedValue = window.localStorage.getItem(STORAGE_KEY)
+    const storedValue = workspaceStorage.getItem(STORAGE_KEY)
 
     if (storedValue === null) {
       return null
@@ -48,6 +50,7 @@ function readStoredLibrary(): StoredKnowledgeLibrary | null {
 
     return library
   } catch (error) {
+    if (error instanceof WorkspaceBusyError) throw error
     if (error instanceof KnowledgeStorageError) {
       throw error
     }
@@ -60,12 +63,18 @@ function readStoredLibrary(): StoredKnowledgeLibrary | null {
 
 function writeStoredLibrary(library: StoredKnowledgeLibrary) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(library))
+    workspaceStorage.setItem(STORAGE_KEY, JSON.stringify(library))
   } catch {
     throw new KnowledgeStorageError(
       'The knowledge library could not be saved. Check that browser storage is available and has free space.',
     )
   }
+}
+
+function validateEntry(draft: KnowledgeEntryDraft) {
+  if (draft.content.title.trim().length < 2 || draft.content.summary.trim().length < 2 || !Array.isArray(draft.content.tags) || !knowledgeSourceKinds.includes(draft.provenance.kind) || !processingStatuses.includes(draft.processingStatus)) throw new KnowledgeStorageError('Enter a knowledge title, summary, source, status, and tags.')
+  if (draft.provenance.sourceUrl && !/^https?:\/\//i.test(draft.provenance.sourceUrl)) throw new KnowledgeStorageError('Knowledge source links must use http or https.')
+  if (draft.provenance.capturedAt && Number.isNaN(Date.parse(draft.provenance.capturedAt))) throw new KnowledgeStorageError('Enter a valid knowledge capture date.')
 }
 
 function initializeLibrary(): StoredKnowledgeLibrary {
@@ -92,6 +101,7 @@ export const knowledgeRepository = {
   },
 
   create(draft: KnowledgeEntryDraft): KnowledgeEntry {
+    validateEntry(draft)
     const library = readStoredLibrary() ?? initializeLibrary()
     const now = new Date().toISOString()
     const entry: KnowledgeEntry = {

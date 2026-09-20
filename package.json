@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "vitest run && npm run test:gateway",
+    "test": "vitest run && npm run test:gateway && npm run test:migrations",
     "test:gateway": "node --test gateway/*.test.mjs",
+    "test:migrations": "node --test scripts/migrations.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
     "@vitejs/plugin-react": "^6.0.3",
     "oxlint": "^1.71.0",
     "postcss": "^8.5.18",
+    "supabase": "^2.117.0",
     "typescript": "~6.0.2",
     "vite": "^8.1.1",
     "vitest": "^4.1.10"

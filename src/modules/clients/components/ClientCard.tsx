@@ -1,3 +1,5 @@
+import { leadRepository } from '../../leads/lead.repository'
+import { safeHttpUrl } from '../../../shared/safeUrl'
 import { useEffect, useRef } from 'react'
 import {
   clientHealthLabels,
@@ -30,6 +32,7 @@ export function ClientCard({
   onCreateTask?: () => void
 }) {
   const cardRef = useRef<HTMLElement>(null)
+  const website = safeHttpUrl(client.company.website)
   const contactName = [
     client.primaryContact.preferredName || client.primaryContact.firstName,
     client.primaryContact.lastName,
@@ -147,7 +150,7 @@ export function ClientCard({
         {client.primaryContact.email && <p><span>Email</span><a href={`mailto:${client.primaryContact.email}`}>{client.primaryContact.email}</a></p>}
         {client.primaryContact.cellPhone && <p><span>Cell</span><a href={`tel:${client.primaryContact.cellPhone}`}>{client.primaryContact.cellPhone}</a></p>}
         {client.primaryContact.officePhone && <p><span>Office</span><a href={`tel:${client.primaryContact.officePhone}`}>{client.primaryContact.officePhone}</a></p>}
-        {client.company.website && <p><span>Website</span><a href={client.company.website} target="_blank" rel="noreferrer">{client.company.website}</a></p>}
+        {website && <p><span>Website</span><a href={website} target="_blank" rel="noreferrer">{client.company.website}</a></p>}
         {client.company.industry && <Detail label="Industry" value={client.company.industry} />}
         {(client.company.city || client.company.state) && (
           <Detail label="Location" value={[client.company.city, client.company.state].filter(Boolean).join(', ')} />
@@ -186,7 +189,7 @@ export function ClientCard({
           ))}
         </details>
       )}
-      <div className="record-actions">
+      <div className="record-actions"><ClientProspectLinks clientId={client.id}/>
         <button type="button" className="secondary-button" onClick={onEdit}>Edit</button>
         <button type="button" className="secondary-button" onClick={onStartProject}>Start project</button>
         <button type="button" className="secondary-button" onClick={onStartProposal}>Start proposal</button>
@@ -204,4 +207,8 @@ function Detail({ label, value }: { label: string; value: string }) {
       {value}
     </p>
   )
+}
+
+function ClientProspectLinks({clientId}:{clientId:string}) {
+ try { return <>{leadRepository.list().filter(l=>l.revenue?.clientId===clientId).map(l=><a className="secondary-button" key={l.id} href={`/leads/${l.id}`}>Prospect research, outreach and history: {l.business.name}</a>)}</> } catch { return <span>Prospect history is unavailable. Check browser storage.</span> }
 }

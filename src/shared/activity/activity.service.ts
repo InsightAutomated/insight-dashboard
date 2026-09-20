@@ -13,21 +13,9 @@ type CreationEventInput = {
 
 type ActivityListener = () => void
 
-const listeners = new Set<ActivityListener>()
-
 function recordEvent(draft: ActivityEventDraft) {
   try {
     const result = activityRepository.append(draft)
-
-    if (result.created) {
-      listeners.forEach((listener) => {
-        try {
-          listener()
-        } catch {
-          // A subscriber cannot change whether the activity was recorded.
-        }
-      })
-    }
 
     return result.created
   } catch {
@@ -98,9 +86,11 @@ export const activityService = {
   },
 
   subscribe(listener: ActivityListener) {
-    listeners.add(listener)
+    window.addEventListener('insight-workspace-changed', listener)
+    window.addEventListener('storage', listener)
     return () => {
-      listeners.delete(listener)
+      window.removeEventListener('insight-workspace-changed', listener)
+      window.removeEventListener('storage', listener)
     }
   },
 }

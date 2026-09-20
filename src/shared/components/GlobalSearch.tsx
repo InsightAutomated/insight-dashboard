@@ -27,7 +27,7 @@ export function GlobalSearch({
       </div>
 
       <label className="field global-search-field">
-        <span>Search leads, clients, projects, proposals, tasks, knowledge, and research</span>
+        <span>Search records, activity, and conversations</span>
         <input
           type="search"
           value={search.query}
@@ -90,6 +90,7 @@ export function GlobalSearch({
             )}
             {search.taskResults.length > 0 && <SearchResultGroup module="tasks" results={search.taskResults} onSelectResult={onSelectResult} />}
             {search.researchResults.length > 0 && <SearchResultGroup module="research" results={search.researchResults} onSelectResult={onSelectResult} />}
+            {search.assistantResults.length > 0 && <SearchResultGroup module="assistant" results={search.assistantResults} onSelectResult={onSelectResult} />}
           </div>
         )}
       </div>

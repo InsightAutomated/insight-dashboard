@@ -51,49 +51,6 @@ export function searchGlobalRecords(
 function toGlobalSearchResult(
   record: GlobalSearchRecord,
 ): GlobalSearchResult {
-  const sharedResult = {
-    id: record.id,
-    entityId: record.entityId,
-    title: record.title,
-    context: record.context,
-    updatedAt: record.updatedAt,
-  }
-
-  if (record.module === 'knowledge') {
-    return {
-      ...sharedResult,
-      module: 'knowledge',
-      resultType: 'knowledge-entry',
-    }
-  }
-
-  if (record.module === 'leads') {
-    return {
-      ...sharedResult,
-      module: 'leads',
-      resultType: 'lead',
-    }
-  }
-
-  if (record.module === 'clients') {
-    return {
-      ...sharedResult,
-      module: 'clients',
-      resultType: 'client',
-    }
-  }
-
-  if (record.module === 'proposals') {
-    return {
-      ...sharedResult,
-      module: 'proposals',
-      resultType: 'proposal',
-    }
-  }
-
-  return {
-    ...sharedResult,
-    module: 'projects',
-    resultType: 'project',
-  }
+  const { titleSearchText: _title, searchableText: _search, ...result } = record
+  return result
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { safeHttpUrl } from '../../../shared/safeUrl'
 import {
   processingStatusLabels,
   sourceKindLabels,
@@ -15,6 +16,7 @@ export function KnowledgeCard({
   isSelected = false,
 }: KnowledgeCardProps) {
   const cardRef = useRef<HTMLElement>(null)
+  const sourceUrl = safeHttpUrl(entry.provenance.sourceUrl)
 
   useEffect(() => {
     if (!isSelected || !cardRef.current) {
@@ -66,9 +68,9 @@ export function KnowledgeCard({
       {entry.provenance.sourceLabel && (
         <p className="knowledge-source">
           Source:{' '}
-          {entry.provenance.sourceUrl ? (
+          {sourceUrl ? (
             <a
-              href={entry.provenance.sourceUrl}
+              href={sourceUrl}
               target="_blank"
               rel="noreferrer"
             >

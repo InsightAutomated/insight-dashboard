@@ -14,7 +14,7 @@ import {
 } from '../project.types'
 
 type ProjectFormProps = {
-  onSubmit: (draft: ProjectDraft) => boolean
+  onSubmit: (draft: ProjectDraft) => Promise<boolean>
   initialProject?: Project | null
   prefill?: Partial<ProjectDraft> | null
   onCancel?: () => void
@@ -81,7 +81,7 @@ export function ProjectForm({ onSubmit, initialProject, prefill, onCancel }: Pro
     return Object.keys(nextErrors).length === 0
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!validate()) {
@@ -97,7 +97,7 @@ export function ProjectForm({ onSubmit, initialProject, prefill, onCancel }: Pro
       ),
     )
 
-    const wasSaved = onSubmit({
+    const wasSaved = await onSubmit({
       name: name.trim(),
       description: description.trim(),
       type,

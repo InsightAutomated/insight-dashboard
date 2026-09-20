@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { activityService } from '../../shared/activity/activity.service'
+import { commitWorkspaceMutation } from '../../shared/cloud/workspaceCoordinator'
 import { ClientStorageError, clientRepository } from './client.repository'
 import { getClientSearchText } from './client.search'
 import {
@@ -52,6 +53,7 @@ export function useClientDirectory() {
   const [storageError, setStorageError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
+  useEffect(() => { const refresh=()=>{ try { setClients(clientRepository.list()); setStorageError(null) } catch(e) { setStorageError(e instanceof Error?e.message:'Workspace data unavailable.') } }; window.addEventListener('insight-workspace-changed',refresh); window.addEventListener('storage',refresh); return ()=>{window.removeEventListener('insight-workspace-changed',refresh);window.removeEventListener('storage',refresh)} }, [])
   useEffect(() => {
     try {
       setClients(clientRepository.list())
@@ -83,11 +85,21 @@ export function useClientDirectory() {
   )
   const summary = useMemo(() => getClientSummary(clients), [clients])
 
-  function addClient(draft: ClientDraft) {
+  async function addClient(draft: ClientDraft) {
     let newClient: Client
 
     try {
-      newClient = clientRepository.create(draft)
+      newClient = await commitWorkspaceMutation(() => {
+        const created = clientRepository.create(draft)
+        const contactName = [created.primaryContact.firstName, created.primaryContact.lastName].join(' ')
+        activityService.recordClientCreated({
+          entityId: created.id,
+          title: created.company.name,
+          description: `${contactName} · ${clientStatusLabels[created.status]}`,
+          metadata: { status: created.status, ...(created.company.industry ? { industry: created.company.industry } : {}) },
+        })
+        return created
+      }, { kind: 'client.create' })
       setClients((currentClients) => [newClient, ...currentClients])
       setStorageError(null)
     } catch (error) {
@@ -99,30 +111,17 @@ export function useClientDirectory() {
       return false
     }
 
-    const contactName = [
-      newClient.primaryContact.firstName,
-      newClient.primaryContact.lastName,
-    ].join(' ')
-    activityService.recordClientCreated({
-      entityId: newClient.id,
-      title: newClient.company.name,
-      description: `${contactName} · ${clientStatusLabels[newClient.status]}`,
-      metadata: {
-        status: newClient.status,
-        ...(newClient.company.industry
-          ? { industry: newClient.company.industry }
-          : {}),
-      },
-    })
-
     return true
   }
 
-  function updateClient(id: string, draft: ClientDraft) {
+  async function updateClient(id: string, draft: ClientDraft) {
     try {
-      const updated = clientRepository.update(id, draft)
+      const updated = await commitWorkspaceMutation(() => {
+        const saved = clientRepository.update(id, draft)
+        activityService.recordGeneric({ eventType: 'client.updated', module: 'clients', action: 'updated', entityId: id, title: saved.company.name })
+        return saved
+      }, { kind: 'client.update', recordId: id })
       setClients((current) => current.map((client) => client.id === id ? updated : client))
-      activityService.recordGeneric({ eventType: 'client.updated', module: 'clients', action: 'updated', entityId: id, title: updated.company.name })
       return true
     } catch (error) {
       setStorageError(error instanceof ClientStorageError ? error.message : 'The client could not be updated.')
@@ -130,11 +129,14 @@ export function useClientDirectory() {
     }
   }
 
-  function deleteClient(id: string) {
+  async function deleteClient(id: string) {
     try {
       const client = clients.find((item) => item.id === id)
-      clientRepository.remove(id); setClients((current) => current.filter((item) => item.id !== id))
-      if (client) activityService.recordGeneric({ eventType: 'client.deleted', module: 'clients', action: 'deleted', entityId: id, title: client.company.name })
+      await commitWorkspaceMutation(() => {
+        clientRepository.remove(id)
+        if (client) activityService.recordGeneric({ eventType: 'client.deleted', module: 'clients', action: 'deleted', entityId: id, title: client.company.name })
+      }, { kind: 'client.archive', recordId: id })
+      setClients((current) => current.filter((item) => item.id !== id))
       return true
     } catch (error) {
       setStorageError(error instanceof ClientStorageError ? error.message : 'The client could not be deleted.')

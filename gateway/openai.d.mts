@@ -8,6 +8,7 @@ export type GatewayConfig = {
   apiKey?: string
   model?: string
   requireAuth?: boolean
+  requireApprovedOwner?: boolean
   supabaseUrl?: string
   supabaseAnonKey?: string
 }

@@ -53,6 +53,8 @@ export function createProposalSourceCatalog({
           preparedBy: '',
           issueDate: '',
         },
+        pricing: { items: [{ id:createProposalItemId('price'), name:lead.pipeline.recommendedService || 'Implementation', description:'Confirm scope before sending.', quantityMilliunits:1000, unitPriceCents:lead.pipeline.estimatedValueCents ?? 0 }], recurringMonthlyCents:lead.pipeline.estimatedMonthlyCents ?? 0 },
+        workflow: { status:'draft', probability:lead.pipeline.probability, expectedCloseDate:lead.pipeline.expectedCloseDate, followUpDate:lead.pipeline.nextFollowUpDate, internalNotes:lead.revenue?.researchSummary },
         narrative: {
           executiveSummary: '',
           clientSituation: compactLines([
@@ -61,6 +63,7 @@ export function createProposalSourceCatalog({
               : undefined,
             location ? `Location: ${location}` : undefined,
             lead.business.notes,
+            lead.revenue?.painPoints,
           ]),
           desiredOutcome: '',
           recommendedApproach: '',

@@ -16,6 +16,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+supabase/.temp/
+VITE_INSIGHT_LOCAL_ONLY=true.txt
 
 # Editor directories and files
 .vscode/*

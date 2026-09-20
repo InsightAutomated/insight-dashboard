@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { activityService } from '../../shared/activity/activity.service'
-import { leadRepository } from '../leads/lead.repository'
+import { commitWorkspaceMutation } from '../../shared/cloud/workspaceCoordinator'
 import { calculateProposalPortfolioValue } from './proposal.calculations'
 import {
-  ProposalStorageError,
   proposalRepository,
 } from './proposal.repository'
 import {
@@ -81,12 +80,13 @@ export function useProposalLibrary() {
   const [storageError, setStorageError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
+  useEffect(() => { const refresh=()=>{ try { setProposals(proposalRepository.list()); setStorageError(null) } catch(e) { setStorageError(e instanceof Error?e.message:'Workspace data unavailable.') } }; window.addEventListener('insight-workspace-changed',refresh); window.addEventListener('storage',refresh); return ()=>{window.removeEventListener('insight-workspace-changed',refresh);window.removeEventListener('storage',refresh)} }, [])
   useEffect(() => {
     try {
       setProposals(proposalRepository.list())
     } catch (error) {
       setStorageError(
-        error instanceof ProposalStorageError
+        error instanceof Error
           ? error.message
           : 'The proposal library could not be loaded.',
       )
@@ -101,49 +101,48 @@ export function useProposalLibrary() {
   )
   const summary = useMemo(() => getProposalSummary(proposals), [proposals])
 
-  function createProposal(draft: ProposalDraft) {
+  async function createProposal(draft: ProposalDraft) {
     let proposal: Proposal
     try {
-      proposal = proposalRepository.create(draft)
+      proposal = await commitWorkspaceMutation(() => {
+        const created = proposalRepository.create(draft)
+        activityService.recordProposalCreated({
+          entityId: created.id,
+          title: created.identity.title,
+          description: `${created.proposalNumber} · ${created.identity.businessOrOrganization}`,
+          metadata: { proposalNumber: created.proposalNumber, status: created.workflow.status },
+        })
+        return created
+      }, { kind: 'proposal.create' })
       setProposals((current) => [proposal, ...current])
       setStorageError(null)
     } catch (error) {
       setStorageError(
-        error instanceof ProposalStorageError
+        error instanceof Error
           ? error.message
           : 'The proposal could not be saved.',
       )
       return null
     }
 
-    activityService.recordProposalCreated({
-      entityId: proposal.id,
-      title: proposal.identity.title,
-      description: `${proposal.proposalNumber} · ${proposal.identity.businessOrOrganization}`,
-      metadata: {
-        proposalNumber: proposal.proposalNumber,
-        status: proposal.workflow.status,
-      },
-    })
     return proposal
   }
 
-  function updateProposal(id: string, draft: ProposalDraft) {
+  async function updateProposal(id: string, draft: ProposalDraft) {
     try {
-      const updated = proposalRepository.update(id, draft)
+      const updated = await commitWorkspaceMutation(() => {
+        const saved = proposalRepository.update(id, draft)
+        activityService.recordGeneric({ eventType: 'proposal.updated', module: 'proposals', action: 'updated', entityId: id, title: saved.identity.title, description: proposalStatusLabels[saved.workflow.status] })
+        return saved
+      }, { kind: 'proposal.update', recordId: id })
       setProposals((current) =>
         current.map((proposal) => (proposal.id === id ? updated : proposal)),
       )
       setStorageError(null)
-      activityService.recordGeneric({ eventType: 'proposal.updated', module: 'proposals', action: 'updated', entityId: id, title: updated.identity.title, description: proposalStatusLabels[updated.workflow.status] })
-      if (updated.identity.relatedRecord.type === 'lead' && updated.identity.relatedRecord.id && ['accepted', 'declined'].includes(updated.workflow.status)) {
-        const lead = leadRepository.list().find((item) => item.id === updated.identity.relatedRecord.id)
-        if (lead) leadRepository.update(lead.id, { business: lead.business, primaryContact: lead.primaryContact, provenance: lead.provenance, pipeline: { ...lead.pipeline, stage: updated.workflow.status === 'accepted' ? 'won' : 'lost', status: updated.workflow.status === 'accepted' ? 'archived' : lead.pipeline.status } })
-      }
       return updated
     } catch (error) {
       setStorageError(
-        error instanceof ProposalStorageError
+        error instanceof Error
           ? error.message
           : 'The proposal could not be updated.',
       )

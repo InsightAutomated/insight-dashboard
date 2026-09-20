@@ -91,6 +91,8 @@ export type ProposalTerms = {
 }
 
 export type ProposalWorkflow = {
+  probability?: number
+  expectedCloseDate?: string
   status: ProposalStatus
   sentDate?: string
   decisionDate?: string

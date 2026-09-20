@@ -14,7 +14,7 @@ import {
 } from '../client.types'
 
 type ClientFormProps = {
-  onSubmit: (draft: ClientDraft) => boolean
+  onSubmit: (draft: ClientDraft) => Promise<boolean>
   initialClient?: Client | null
   onCancel?: () => void
 }
@@ -59,7 +59,7 @@ export function ClientForm({ onSubmit, initialClient, onCancel }: ClientFormProp
     }
   }, [initialClient])
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const formData = new FormData(form)
@@ -74,12 +74,6 @@ export function ClientForm({ onSubmit, initialClient, onCancel }: ClientFormProp
 
     if (companyName.length < 2) {
       nextErrors.companyName = 'Enter a company name with at least 2 characters.'
-    }
-    if (!firstName) {
-      nextErrors.firstName = 'Enter the primary contact’s first name.'
-    }
-    if (!lastName) {
-      nextErrors.lastName = 'Enter the primary contact’s last name.'
     }
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       nextErrors.email = 'Enter a valid email address.'
@@ -99,7 +93,7 @@ export function ClientForm({ onSubmit, initialClient, onCancel }: ClientFormProp
       return
     }
 
-    const wasSaved = onSubmit({
+    const wasSaved = await onSubmit({
       company: {
         name: companyName,
         dba: optional(formData, 'dba'),
@@ -216,8 +210,8 @@ export function ClientForm({ onSubmit, initialClient, onCancel }: ClientFormProp
       <fieldset className="client-form-section">
         <legend>Primary contact</legend>
         <div className="form-grid">
-          <FormField label="First name *" name="firstName" error={errors.firstName} />
-          <FormField label="Last name *" name="lastName" error={errors.lastName} />
+          <FormField label="First name" name="firstName" error={errors.firstName} />
+          <FormField label="Last name" name="lastName" error={errors.lastName} />
           <FormField label="Preferred name" name="preferredName" />
           <FormField label="Position" name="position" />
           <FormField label="Cell phone" name="cellPhone" type="tel" />

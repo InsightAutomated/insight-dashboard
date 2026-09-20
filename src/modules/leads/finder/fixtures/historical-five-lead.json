@@ -1,0 +1,83 @@
+{
+  "results": [
+    {
+      "companyName": "Clean Rite Pressure Cleaning & Paver Sealing",
+      "website": "https://cleanritepc.com/",
+      "industry": "Pressure washing and paver sealing",
+      "location": "27930 Green Willow Run, Wesley Chapel, FL 33544",
+      "phone": "813-601-4524",
+      "email": "rob@cleanritepc.com",
+      "primaryContact": "Rob Harris",
+      "contactRole": "Owner-Operator",
+      "summary": "Owner-operated exterior cleaning company. The owner says he quotes every job, performs every job, and answers every call.",
+      "painPoints": ["The owner handles quoting, customer communication, scheduling, and field work.", "Photo-based estimate requests require manual review."],
+      "opportunities": ["Turn customer photos into a structured quote request.", "Prepare an owner-approved written scope and follow-up workflow."],
+      "recommendedService": "Owner-Operator Quote and Job Workflow Automation",
+      "outreachAngle": "Keep the owner's personal service while reducing evening office work.",
+      "sources": ["https://cleanritepc.com/", "https://cleanritepc.com/about/"],
+      "classifiedFindings": {
+        "sourcedFacts": ["The company publishes an estimate workflow."],
+        "inferences": ["Manual intake may constrain owner capacity."],
+        "recommendations": ["Keep owner approval before any quote is sent."]
+      },
+      "estimatedInsightValue": "$1,000–$2,500 setup plus $125–$225 per month"
+    },
+    {
+      "companyName": "Murray Mobile Home Services",
+      "website": "https://murraymobileservices.com/",
+      "industry": "Manufactured and mobile home repair, foundation and compliance services",
+      "location": "12021 Fairwinds Rd, Hudson, FL 34669",
+      "phone": "352-345-5383",
+      "summary": "Family-operated contractor coordinating engineer reports, corrections, reinspection, and final certification.",
+      "painPoints": ["Compliance projects cross several outside parties.", "Closing deadlines make missing documents costly."],
+      "automationOpportunities": ["Extract deficiencies from engineer reports.", "Track corrections, reinspection, certification, and waiting-on status."],
+      "sources": ["https://murraymobileservices.com/"],
+      "classifiedFindings": {"recommendations": ["Send milestone updates only after human review."]},
+      "estimatedInsightValue": "$2,500–$6,000 setup plus $250–$500 per month"
+    },
+    {
+      "companyName": "RN Metal Buildings",
+      "website": "https://rnmetalbuildings.com/",
+      "industry": "Custom metal buildings",
+      "location": "Wesley Chapel, FL",
+      "phone": "813-755-0180",
+      "email": "RNMetalbuildings@gmail.com",
+      "primaryContact": "Rodney",
+      "contactRole": "Primary published sales contact",
+      "summary": "Custom metal-building company with a multi-step estimate, design, permitting, and construction workflow.",
+      "painPoints": ["Quote inputs arrive across several channels."],
+      "automationOpportunities": ["Create a structured project-intake checklist.", "Track permit and build milestones."],
+      "sources": ["https://rnmetalbuildings.com/"],
+      "estimatedInsightValue": "$2,000–$5,000 setup plus $200–$400 per month"
+    },
+    {
+      "companyName": "Heritage Trail LLC",
+      "website": "https://heritagetrail-fl.com/",
+      "industry": "General contracting and construction",
+      "location": "5709 Gulf Dr, New Port Richey, FL 34652",
+      "phone": "727-243-2095",
+      "email": "contactus@heritagetrail-fl.com",
+      "summary": "General contractor with estimating, selections, permits, subcontractors, schedules, and change-order coordination.",
+      "painPoints": ["Project documentation and status are distributed across participants."],
+      "opportunities": ["Build a reviewed project-control workflow for selections, approvals, permits, and change orders."],
+      "sources": ["https://heritagetrail-fl.com/"],
+      "estimatedInsightValue": "$4,000–$10,000 setup plus $350–$750 per month"
+    },
+    {
+      "companyName": "Pool Duck",
+      "website": "https://poolduck.com/",
+      "industry": "Pool maintenance and repair",
+      "location": "Wesley Chapel / Zephyrhills, FL service area",
+      "phone": "844-404-DUCK",
+      "email": "info@poolduck.com",
+      "primaryContact": "Justin Denham",
+      "contactRole": "Owner",
+      "summary": "Pool service company managing recurring visits, repairs, customer updates, and route work with a distinctive brand and the owner's phrase \"We keep pools happy.\"",
+      "painPoints": ["Recurring service and exception work need different follow-up paths."],
+      "automationOpportunities": ["Create recurring visits and reviewed customer reminders.", "Route repair exceptions for owner approval."],
+      "sources": ["https://poolduck.com/"],
+      "classifiedFindings": {"inferences": ["Route changes may create manual scheduling work."]},
+      "estimatedInsightValue": "$2,000–$4,500 setup plus $200–$400 per month"
+    }
+  ]
+}

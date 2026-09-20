@@ -1,7 +1,7 @@
 {
   "name": "Insight OS",
   "short_name": "Insight OS",
-  "description": "Insight Automated's people-first business command center.",
+  "description": "Insight Automated's unified business command center and routed local AI workspace.",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#090d0b",

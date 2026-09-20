@@ -1,3 +1,5 @@
+import { leadRepository } from '../lead.repository'
+import { duplicateMatches } from '../lead.rules'
 import { useState, type FormEvent } from 'react'
 import {
   leadSourceKindLabels,
@@ -14,7 +16,7 @@ import {
 } from '../lead.types'
 
 type LeadFormProps = {
-  onSubmit: (draft: LeadDraft) => boolean
+  onSubmit: (draft: LeadDraft) => Promise<boolean>
   initialLead?: Lead | null
   onCancel?: () => void
 }
@@ -43,6 +45,9 @@ export function LeadForm({ onSubmit, initialLead, onCancel }: LeadFormProps) {
   const [owner, setOwner] = useState(initialLead?.pipeline.owner ?? 'Steve')
   const [errors, setErrors] = useState<FormErrors>({})
 
+  const [reviewedDuplicates,setReviewedDuplicates] = useState<string[]>(initialLead?.revenue?.reviewedDuplicateIds ?? [])
+  let matches: ReturnType<typeof duplicateMatches> = []
+  try { matches = duplicateMatches({business:{name:businessName,website},primaryContact:{email,phone},pipeline:{stage,status},provenance:{kind:sourceKind}},leadRepository.list(),initialLead?.id) } catch { /* Main pipeline displays storage failure. */ }
   function validate() {
     const nextErrors: FormErrors = {}
 
@@ -74,15 +79,17 @@ export function LeadForm({ onSubmit, initialLead, onCancel }: LeadFormProps) {
     return Object.keys(nextErrors).length === 0
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!validate()) {
       return
     }
 
-    const wasSaved = onSubmit({
+    const wasSaved = await onSubmit({
+      revenue: { ...initialLead?.revenue, reviewedDuplicateIds: reviewedDuplicates },
       business: {
+        ...initialLead?.business,
         name: businessName.trim(),
         website: website.trim() || undefined,
         city: city.trim() || undefined,
@@ -91,11 +98,13 @@ export function LeadForm({ onSubmit, initialLead, onCancel }: LeadFormProps) {
         notes: notes.trim() || undefined,
       },
       primaryContact: {
+        ...initialLead?.primaryContact,
         name: contactName.trim() || undefined,
         email: email.trim() || undefined,
         phone: phone.trim() || undefined,
       },
       pipeline: {
+        ...initialLead?.pipeline,
         stage, status,
         estimatedValueCents: estimatedValue ? Math.round(Number(estimatedValue) * 100) : undefined,
         lastContactDate: lastContactDate || undefined,
@@ -103,10 +112,11 @@ export function LeadForm({ onSubmit, initialLead, onCancel }: LeadFormProps) {
         nextAction: nextAction.trim() || undefined,
         owner: owner.trim() || undefined,
       },
-      provenance: { kind: sourceKind, capturedAt: initialLead?.provenance.capturedAt },
+      provenance: { ...initialLead?.provenance, kind: sourceKind, capturedAt: initialLead?.provenance.capturedAt },
     })
 
     if (wasSaved && !initialLead) {
+      setReviewedDuplicates([])
       setBusinessName('')
       setContactName('')
       setEmail('')
@@ -119,6 +129,7 @@ export function LeadForm({ onSubmit, initialLead, onCancel }: LeadFormProps) {
       setStage('new')
       setStatus('active')
       setSourceKind('manual')
+      setEstimatedValue(''); setLastContactDate(''); setNextFollowUpDate(''); setNextAction(''); setOwner('Steve')
       setErrors({})
     }
     if (wasSaved && initialLead) onCancel?.()
@@ -300,6 +311,7 @@ export function LeadForm({ onSubmit, initialLead, onCancel }: LeadFormProps) {
         </select>
       </label>
 
+      {matches.length>0 && <fieldset><legend>Possible duplicates — review before saving</legend>{matches.map(m=><label className="field" key={m.lead.id}><a href={`/leads/${m.lead.id}`}>{m.lead.business.name}: {m.reasons.join(', ')}</a><span><input type="checkbox" checked={reviewedDuplicates.includes(m.lead.id)} onChange={e=>setReviewedDuplicates(e.target.checked?[...reviewedDuplicates,m.lead.id]:reviewedDuplicates.filter(id=>id!==m.lead.id))}/> I reviewed this match; these are separate businesses</span></label>)}</fieldset>}
       <button className="primary-button" type="submit">
         {initialLead ? 'Update lead' : 'Save lead'}
       </button>

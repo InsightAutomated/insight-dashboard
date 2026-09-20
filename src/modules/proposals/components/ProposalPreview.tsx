@@ -1,3 +1,4 @@
+import approvedLogo from '../../../assets/brand/insight-automated-logo-light.png'
 import { calculateLineTotalCents, calculateProposalTotals, formatCents, formatMilliunits } from '../proposal.calculations'
 import type { Proposal } from '../proposal.types'
 
@@ -13,7 +14,7 @@ export function ProposalPreview({ proposal, onClose }: { proposal: Proposal; onC
       </div>
       <article className="proposal-print-sheet">
         <header className="proposal-print-header">
-          <div><span>INSIGHT AUTOMATED</span><small>Identity placeholder</small></div>
+          <img className="approved-brand-logo" src={approvedLogo} alt="Insight Automated"/>
           <div><strong>{proposal.proposalNumber}</strong><span>{proposal.identity.proposalVersion}</span></div>
         </header>
         <section className="proposal-print-title">

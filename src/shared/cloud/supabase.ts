@@ -1,8 +1,13 @@
 import { createClient } from '@supabase/supabase-js'
+import { resolveRuntimeMode } from './runtimeMode'
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-export const isSupabaseConfigured = Boolean(url && anonKey)
+export const runtimeMode = resolveRuntimeMode({
+  production: import.meta.env.PROD,
+  supabaseUrl: url,
+  supabaseAnonKey: anonKey,
+  localOnly: import.meta.env.VITE_INSIGHT_LOCAL_ONLY,
+})
+export const isSupabaseConfigured = runtimeMode.mode === 'cloud'
 export const supabase = isSupabaseConfigured ? createClient(url!, anonKey!, { auth: { persistSession: true, autoRefreshToken: true } }) : null
-export const insightStorageKeys = ['insight-os.lead-pipeline.v1', 'insight-os.client-directory.v1', 'insight-os.project-portfolio.v1', 'insight-os.proposal-library.v1', 'insight-os.knowledge-library.v1', 'insight-os.activity-timeline.v1', 'insight-os.tasks.v1', 'insight-os.research.v1']
-export function exportLocalWorkspace() { return Object.fromEntries(insightStorageKeys.map((key) => [key, localStorage.getItem(key)]).filter(([, value]) => value !== null)) }
-export function importLocalWorkspace(snapshot: Record<string, string>) { for (const key of insightStorageKeys) { const value = snapshot[key]; if (typeof value === 'string') { JSON.parse(value); localStorage.setItem(key, value) } } }
+export { insightStorageKeys, exportLocalWorkspace, importLocalWorkspace } from '../workspaceSnapshot'

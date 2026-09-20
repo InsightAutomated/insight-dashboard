@@ -10,7 +10,7 @@ import {
 } from '../knowledge.types'
 
 type KnowledgeFormProps = {
-  onSubmit: (draft: KnowledgeEntryDraft) => boolean
+  onSubmit: (draft: KnowledgeEntryDraft) => Promise<boolean>
   shouldFocusTitle?: boolean
   onFocusHandled?: () => void
 }
@@ -70,7 +70,7 @@ export function KnowledgeForm({
     return Object.keys(nextErrors).length === 0
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!validate()) {
@@ -86,7 +86,7 @@ export function KnowledgeForm({
       ),
     )
 
-    const wasSaved = onSubmit({
+    const wasSaved = await onSubmit({
       content: {
         title: title.trim(),
         summary: summary.trim(),

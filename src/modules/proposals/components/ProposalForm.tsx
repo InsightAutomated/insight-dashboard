@@ -55,8 +55,8 @@ function emptyDraft(): ProposalDraft {
     },
     scopeItems: [{ id: createProposalItemId('scope'), title: '', description: '' }],
     pricing: {
-      items: [{ id: createProposalItemId('price'), name: 'Setup project', description: 'Initial discovery, configuration, and launch support', quantityMilliunits: 1000, unitPriceCents: 80000 }],
-      recurringMonthlyCents: 12500,
+      items: [{ id: createProposalItemId('price'), name: 'Setup project', description: 'Initial discovery, configuration, and launch support', quantityMilliunits: 1000, unitPriceCents: 0 }],
+      recurringMonthlyCents: 0,
     },
     terms: {
       paymentTerms: '',
@@ -101,8 +101,8 @@ export function ProposalForm({
 }: {
   sourceCatalog: ProposalSourceCatalog
   editingProposal: Proposal | null
-  onCreate: (draft: ProposalDraft) => Proposal | null
-  onUpdate: (id: string, draft: ProposalDraft) => Proposal | null
+  onCreate: (draft: ProposalDraft) => Promise<Proposal | null>
+  onUpdate: (id: string, draft: ProposalDraft) => Promise<Proposal | null>
   onCancelEdit: () => void
   initialSourceKey?: string | null
 }) {
@@ -227,6 +227,7 @@ export function ProposalForm({
         },
         narrative,
         scopeItems: source.prefill.scopeItems ?? current.scopeItems,
+        pricing: source.prefill.pricing ?? current.pricing,
         workflow,
       }
     })
@@ -294,12 +295,12 @@ export function ProposalForm({
     return nextErrors.length === 0
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!validate()) return
-    const saved = editingProposal
+    const saved = await (editingProposal
       ? onUpdate(editingProposal.id, draft)
-      : onCreate(draft)
+      : onCreate(draft))
     if (saved) {
       setDraft(emptyDraft())
       setSourceKey('none')
@@ -401,7 +402,7 @@ export function ProposalForm({
       </fieldset>
 
       <fieldset className="proposal-form-section">
-        <legend>Status and follow-up</legend>
+        <legend>Status and follow-up</legend><Field label="Expected close date" type="date" value={draft.workflow.expectedCloseDate ?? ''} onChange={value=>setDraft({...draft,workflow:{...draft.workflow,expectedCloseDate:value||undefined}})}/><label className="field"><span>Probability % (blank uses stage default)</span><input type="number" min="0" max="100" value={draft.workflow.probability??''} onChange={e=>setDraft({...draft,workflow:{...draft.workflow,probability:e.target.value===''?undefined:Number(e.target.value)}})}/></label>
         <div className="form-grid">
           <label className="field"><span>Status</span><select value={draft.workflow.status} onChange={(event) => setDraft({ ...draft, workflow: { ...draft.workflow, status: event.target.value as ProposalStatus } })}>{proposalStatuses.map((status) => <option key={status} value={status}>{proposalStatusLabels[status]}</option>)}</select></label>
           <Field label="Sent date" type="date" value={draft.workflow.sentDate ?? ''} onChange={(value) => setDraft({ ...draft, workflow: { ...draft.workflow, sentDate: value || undefined } })} />
@@ -429,7 +430,7 @@ export function ProposalForm({
 }
 
 function Field({ label, value, onChange, type = 'text', placeholder }: { label: string; value: string; onChange: (value: string) => void; type?: string; placeholder?: string }) {
-  return <label className="field"><span>{label}</span><input type={type} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} /></label>
+  return <label className="field"><span>{label}</span><input type={type} value={value} placeholder={placeholder} onInput={(event) => { if(type==='date') onChange(event.currentTarget.value) }} onChange={(event) => onChange(event.target.value)} /></label>
 }
 
 function Text({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {

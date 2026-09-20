@@ -9,6 +9,13 @@
   from = "/api/openai"
   to = "/.netlify/functions/openai"
   status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/insight/*"
+  to = "/.netlify/functions/local-unavailable"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/*"

@@ -18,6 +18,8 @@ export async function askOpenAI(input: string, instructions?: string): Promise<A
     body: JSON.stringify({ input, instructions }),
   })
 
+  const contentType = response.headers.get('content-type')?.toLowerCase() ?? ''
+  if (!contentType.includes('application/json')) throw new Error('The hosted AI endpoint returned a non-JSON response. Check API routing before retrying.')
   const payload = await response.json().catch(() => null) as AssistantResponse | { error?: string } | null
   if (!response.ok) {
     throw new Error(payload && 'error' in payload && payload.error ? payload.error : 'The AI assistant could not complete the request.')

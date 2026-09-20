@@ -1,3 +1,4 @@
+import { workspaceStorage, WorkspaceBusyError } from '../workspaceStorage'
 import type {
   ActivityEvent,
   ActivityEventDraft,
@@ -34,7 +35,7 @@ function createId() {
 
 function readStoredTimeline(): StoredActivityTimeline | null {
   try {
-    const storedValue = window.localStorage.getItem(STORAGE_KEY)
+    const storedValue = workspaceStorage.getItem(STORAGE_KEY)
 
     if (storedValue === null) {
       return null
@@ -52,6 +53,7 @@ function readStoredTimeline(): StoredActivityTimeline | null {
 
     return timeline
   } catch (error) {
+    if (error instanceof WorkspaceBusyError) throw error
     if (error instanceof ActivityStorageError) {
       throw error
     }
@@ -64,7 +66,7 @@ function readStoredTimeline(): StoredActivityTimeline | null {
 
 function writeStoredTimeline(timeline: StoredActivityTimeline) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(timeline))
+    workspaceStorage.setItem(STORAGE_KEY, JSON.stringify(timeline))
   } catch {
     throw new ActivityStorageError(
       'Recent activity could not be saved to browser storage.',
@@ -99,7 +101,7 @@ export const activityRepository = {
   append(draft: ActivityEventDraft): ActivityAppendResult {
     const timeline = readStoredTimeline() ?? initializeTimeline()
 
-    if (draft.entityId) {
+    if (draft.entityId && (draft.action === 'created' || draft.action === 'converted')) {
       const duplicate = timeline.events.find(
         (event) =>
           event.eventType === draft.eventType &&

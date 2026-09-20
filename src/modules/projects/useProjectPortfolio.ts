@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { activityService } from '../../shared/activity/activity.service'
+import { commitWorkspaceMutation } from '../../shared/cloud/workspaceCoordinator'
 import {
   ProjectStorageError,
   projectRepository,
@@ -81,6 +82,7 @@ export function useProjectPortfolio() {
   const [storageError, setStorageError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
+  useEffect(() => { const refresh=()=>{ try { setProjects(projectRepository.list()); setStorageError(null) } catch(e) { setStorageError(e instanceof Error?e.message:'Workspace data unavailable.') } }; window.addEventListener('insight-workspace-changed',refresh); window.addEventListener('storage',refresh); return ()=>{window.removeEventListener('insight-workspace-changed',refresh);window.removeEventListener('storage',refresh)} }, [])
   useEffect(() => {
     try {
       setProjects(projectRepository.list())
@@ -104,11 +106,20 @@ export function useProjectPortfolio() {
     [projects],
   )
 
-  function addProject(draft: ProjectDraft) {
+  async function addProject(draft: ProjectDraft) {
     let newProject: Project
 
     try {
-      newProject = projectRepository.create(draft)
+      newProject = await commitWorkspaceMutation(() => {
+        const created = projectRepository.create(draft)
+        activityService.recordProjectCreated({
+          entityId: created.id,
+          title: created.name,
+          description: `${projectTypeLabels[created.type]} · ${projectStatusLabels[created.status]} · ${projectPriorityLabels[created.priority]}`,
+          metadata: { type: created.type, status: created.status, priority: created.priority },
+        })
+        return created
+      }, { kind: 'project.create' })
       setProjects((currentProjects) => [newProject, ...currentProjects])
       setStorageError(null)
     } catch (error) {
@@ -120,25 +131,17 @@ export function useProjectPortfolio() {
       return false
     }
 
-    activityService.recordProjectCreated({
-      entityId: newProject.id,
-      title: newProject.name,
-      description: `${projectTypeLabels[newProject.type]} · ${projectStatusLabels[newProject.status]} · ${projectPriorityLabels[newProject.priority]}`,
-      metadata: {
-        type: newProject.type,
-        status: newProject.status,
-        priority: newProject.priority,
-      },
-    })
-
     return true
   }
 
-  function updateProject(id: string, draft: ProjectDraft) {
+  async function updateProject(id: string, draft: ProjectDraft) {
     try {
-      const updated = projectRepository.update(id, draft)
+      const updated = await commitWorkspaceMutation(() => {
+        const saved = projectRepository.update(id, draft)
+        activityService.recordGeneric({ eventType: 'project.updated', module: 'projects', action: 'updated', entityId: id, title: saved.name })
+        return saved
+      }, { kind: 'project.update', recordId: id })
       setProjects((current) => current.map((project) => project.id === id ? updated : project))
-      activityService.recordGeneric({ eventType: 'project.updated', module: 'projects', action: 'updated', entityId: id, title: updated.name })
       return true
     } catch (error) {
       setStorageError(error instanceof ProjectStorageError ? error.message : 'The project could not be updated.')
@@ -146,12 +149,14 @@ export function useProjectPortfolio() {
     }
   }
 
-  function deleteProject(id: string) {
+  async function deleteProject(id: string) {
     try {
       const project = projects.find((item) => item.id === id)
-      projectRepository.remove(id)
+      await commitWorkspaceMutation(() => {
+        projectRepository.remove(id)
+        if (project) activityService.recordGeneric({ eventType: 'project.deleted', module: 'projects', action: 'deleted', entityId: id, title: project.name })
+      }, { kind: 'project.archive', recordId: id })
       setProjects((current) => current.filter((item) => item.id !== id))
-      if (project) activityService.recordGeneric({ eventType: 'project.deleted', module: 'projects', action: 'deleted', entityId: id, title: project.name })
       return true
     } catch (error) {
       setStorageError(error instanceof ProjectStorageError ? error.message : 'The project could not be deleted.')

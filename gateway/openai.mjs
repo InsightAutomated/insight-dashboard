@@ -48,6 +48,16 @@ async function verifySupabaseUser(request, config, fetchImpl) {
       headers: { apikey: config.supabaseAnonKey, authorization },
     })
     if (!response.ok) return json(401, { error: 'Your sign-in session is no longer valid.' })
+    if (config.requireApprovedOwner) {
+      const authorizationResponse = await fetchImpl(`${config.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/is_approved_workspace_owner`, {
+        method: 'POST',
+        headers: { apikey: config.supabaseAnonKey, authorization, 'content-type': 'application/json' },
+        body: '{}',
+      })
+      if (!authorizationResponse.ok) return json(503, { error: 'Owner authorization could not be verified.' })
+      const approved = await authorizationResponse.json().catch(() => false)
+      if (approved !== true) return json(403, { error: 'This account is not approved to use hosted Insight OS services.' })
+    }
   } catch {
     return json(503, { error: 'Sign-in could not be verified. Please try again.' })
   }

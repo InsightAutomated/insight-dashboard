@@ -41,3 +41,19 @@ test('requires a valid Supabase session when authentication is enabled', async (
   assert.equal(response.statusCode, 401)
 })
 
+test('denies authenticated but unapproved accounts before paid API use', async () => {
+  const calls = []
+  const response = await handleOpenAIRequest(
+    { method: 'POST', headers: { authorization: 'Bearer user-token' }, body: JSON.stringify({ input: 'Hello' }) },
+    { apiKey: 'server-secret', requireAuth: true, requireApprovedOwner: true, supabaseUrl: 'https://example.supabase.co', supabaseAnonKey: 'anon' },
+    async (url) => {
+      calls.push(url)
+      if (url.endsWith('/auth/v1/user')) return new Response(JSON.stringify({ id: 'user-a' }), { status: 200, headers: { 'content-type': 'application/json' } })
+      if (url.endsWith('/rest/v1/rpc/is_approved_workspace_owner')) return new Response('false', { status: 200, headers: { 'content-type': 'application/json' } })
+      throw new Error('Paid API must not be called')
+    },
+  )
+  assert.equal(response.statusCode, 403)
+  assert.equal(calls.some((url) => url.includes('api.openai.com')), false)
+})
+

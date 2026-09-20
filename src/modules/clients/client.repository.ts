@@ -1,4 +1,6 @@
-import type { Client, ClientDraft } from './client.types'
+import { workspaceStorage, WorkspaceBusyError } from '../../shared/workspaceStorage'
+import { clientHealthOptions, clientStatuses, preferredContactMethods, type Client, type ClientDraft } from './client.types'
+import { domain, validDate } from '../leads/lead.rules'
 
 const STORAGE_KEY = 'insight-os.client-directory.v1'
 const STORAGE_VERSION = 1
@@ -26,7 +28,7 @@ function createId() {
 
 function readStoredDirectory(): StoredClientDirectory | null {
   try {
-    const storedValue = window.localStorage.getItem(STORAGE_KEY)
+    const storedValue = workspaceStorage.getItem(STORAGE_KEY)
 
     if (storedValue === null) {
       return null
@@ -43,7 +45,8 @@ function readStoredDirectory(): StoredClientDirectory | null {
     }
 
     return directory
-  } catch {
+  } catch (error) {
+    if (error instanceof WorkspaceBusyError) throw error
     throw new ClientStorageError(
       'The saved client directory could not be read. Your browser storage may be unavailable or corrupted.',
     )
@@ -52,12 +55,22 @@ function readStoredDirectory(): StoredClientDirectory | null {
 
 function writeStoredDirectory(directory: StoredClientDirectory) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(directory))
+    workspaceStorage.setItem(STORAGE_KEY, JSON.stringify(directory))
   } catch {
     throw new ClientStorageError(
       'The client directory could not be saved. Check that browser storage is available and has free space.',
     )
   }
+}
+
+function validateClient(draft: ClientDraft) {
+  if (!draft.company?.name?.trim() || draft.company.name.trim().length < 2 || !draft.primaryContact || !draft.relationshipProfile || !draft.personalProfile || !draft.businessProfile || !draft.insightRelationship) throw new ClientStorageError('Enter a company name and complete client record.')
+  if (!clientStatuses.includes(draft.status) || (draft.health && !clientHealthOptions.includes(draft.health)) || (draft.primaryContact.preferredContactMethod && !preferredContactMethods.includes(draft.primaryContact.preferredContactMethod))) throw new ClientStorageError('Choose valid client status, health, and contact values.')
+  if (draft.company.website && (!/^https?:\/\//i.test(draft.company.website) || !domain(draft.company.website))) throw new ClientStorageError('Client websites must use a valid http or https URL.')
+  if (draft.primaryContact.email && !/^\S+@\S+\.\S+$/.test(draft.primaryContact.email)) throw new ClientStorageError('Enter a valid client email address.')
+  if (draft.company.yearsInBusiness !== undefined && (!Number.isSafeInteger(draft.company.yearsInBusiness) || draft.company.yearsInBusiness < 0)) throw new ClientStorageError('Years in business must be a nonnegative whole number.')
+  const dates = [draft.primaryContact.birthday,draft.primaryContact.anniversary,draft.insightRelationship.clientSince,draft.insightRelationship.firstMeeting,draft.insightRelationship.lastMeeting,draft.insightRelationship.lastFollowUp]
+  if (dates.some(value=>!validDate(value)) || (draft.insightRelationship.firstMeeting && draft.insightRelationship.lastMeeting && draft.insightRelationship.lastMeeting < draft.insightRelationship.firstMeeting)) throw new ClientStorageError('Enter valid client dates in chronological order.')
 }
 
 function initializeDirectory(): StoredClientDirectory {
@@ -77,6 +90,7 @@ export const clientRepository = {
   },
 
   create(draft: ClientDraft): Client {
+    validateClient(draft)
     const directory = readStoredDirectory() ?? initializeDirectory()
     const now = new Date().toISOString()
     const client: Client = {
@@ -103,6 +117,7 @@ export const clientRepository = {
   },
 
   update(id: string, draft: ClientDraft): Client {
+    validateClient(draft)
     const directory = readStoredDirectory() ?? initializeDirectory()
     const existing = directory.clients.find((client) => client.id === id)
     if (!existing) throw new ClientStorageError('The client could not be found.')
@@ -116,6 +131,8 @@ export const clientRepository = {
 
   remove(id: string) {
     const directory = readStoredDirectory() ?? initializeDirectory()
+    const leads = JSON.parse(workspaceStorage.getItem('insight-os.lead-pipeline.v1') || '{"leads":[]}').leads
+    if (leads.some((lead: {revenue?: {clientId?:string}})=>lead.revenue?.clientId===id)) throw new ClientStorageError('This client is linked to a revenue opportunity. Archive the client using Edit to preserve its history.')
     writeStoredDirectory({ ...directory, clients: directory.clients.filter((client) => client.id !== id) })
   },
 }

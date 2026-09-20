@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { activityService } from '../../shared/activity/activity.service'
+import { commitWorkspaceMutation } from '../../shared/cloud/workspaceCoordinator'
 import {
   KnowledgeStorageError,
   knowledgeRepository,
@@ -53,6 +54,13 @@ export function useKnowledgeLibrary() {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
+    const refresh = () => { try { setEntries(knowledgeRepository.list()); setStorageError(null) } catch (error) { setStorageError(error instanceof Error ? error.message : 'Workspace data unavailable.') } }
+    window.addEventListener('insight-workspace-changed', refresh)
+    window.addEventListener('storage', refresh)
+    return () => { window.removeEventListener('insight-workspace-changed', refresh); window.removeEventListener('storage', refresh) }
+  }, [])
+
+  useEffect(() => {
     try {
       setEntries(knowledgeRepository.list())
     } catch (error) {
@@ -75,11 +83,20 @@ export function useKnowledgeLibrary() {
     )
   }, [entries, query, sourceFilter, statusFilter])
 
-  function addEntry(draft: KnowledgeEntryDraft) {
+  async function addEntry(draft: KnowledgeEntryDraft) {
     let newEntry: KnowledgeEntry
 
     try {
-      newEntry = knowledgeRepository.create(draft)
+      newEntry = await commitWorkspaceMutation(() => {
+        const created = knowledgeRepository.create(draft)
+        activityService.recordKnowledgeEntryCreated({
+          entityId: created.id,
+          title: created.content.title,
+          description: `${sourceKindLabels[created.provenance.kind]} · ${processingStatusLabels[created.processing.status]}`,
+          metadata: { sourceKind: created.provenance.kind, processingStatus: created.processing.status },
+        })
+        return created
+      }, { kind: 'knowledge.create' })
       setEntries((currentEntries) => [newEntry, ...currentEntries])
       setStorageError(null)
     } catch (error) {
@@ -90,16 +107,6 @@ export function useKnowledgeLibrary() {
       )
       return false
     }
-
-    activityService.recordKnowledgeEntryCreated({
-      entityId: newEntry.id,
-      title: newEntry.content.title,
-      description: `${sourceKindLabels[newEntry.provenance.kind]} · ${processingStatusLabels[newEntry.processing.status]}`,
-      metadata: {
-        sourceKind: newEntry.provenance.kind,
-        processingStatus: newEntry.processing.status,
-      },
-    })
 
     return true
   }
